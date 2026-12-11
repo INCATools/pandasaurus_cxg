@@ -13,9 +13,18 @@ Available on [PyPi](https://pypi.org/project/pandasaurus-cxg)
 
 $ pip3 install pandasaurus_cxg
 
+Optional extras for graph visualisation:
+
+```
+pip3 install "pandasaurus_cxg[viz]"     # interactive HTML graphs (pyvis)
+pip3 install "pandasaurus_cxg[layout]"  # graphviz "dot" layout for static figures (pygraphviz)
+```
+
+Without `layout`, static figures use a built-in layered layout, so pygraphviz is no longer required.
+
 #### Detailed installation guide for pygraphviz issue
 
-During package installation, sometimes the pygraphviz package installation is failing on **macOS** due to Graphviz may be 
+During installation of the `layout` extra, the pygraphviz package installation sometimes fails on **macOS** because Graphviz may be 
 installed in a location that is not on the default search path. In this case, it may be necessary to manually 
 specify the path to the graphviz include and/or library directories. To do that use following instructions and install 
 pygraphviz manually.
@@ -65,6 +74,24 @@ gg.add_label_to_terms()
 gg.enrich_rdf_graph()
 gg.save_rdf_graph(file_name="kidney_new", _format="ttl")
 ```
+### Visualising the graph
+
+```python
+# Static figure: nodes coloured by category (cell cluster, CL cell type, tissue, disease, ...),
+# clusters sized by cell count, metadata edges labelled with the percentage of cells.
+gg.visualize_rdf_graph(start_node=["http://example.org/<cluster-uuid>"], output_path="cluster.png")
+gg.visualize_rdf_graph(predicate="obo:RO_0015003", rankdir="RL")  # cluster hierarchy, parents on the left
+
+# Interactive HTML (needs the `viz` extra): hover for IRIs and annotations, drag and zoom.
+# Shown inline in Jupyter and written to graph.html.
+gg.visualize_rdf_graph(node_selector={"property": "label", "value": "B cell"}, bottom_up=False, interactive=True)
+
+# Or work with the networkx graph directly, e.g. to export it to Cytoscape or Gephi
+import networkx as nx
+G = gg.to_networkx(exclude_predicates=["dcterms:source"], include_metadata=False)
+nx.write_graphml(G, "graph.graphml")
+```
+
 More examples and detailed explanation can be found in jupyter notebook given in [Snippets](#Snippets)
 
 ## Snippets

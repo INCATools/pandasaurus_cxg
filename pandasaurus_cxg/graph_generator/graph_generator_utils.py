@@ -50,20 +50,19 @@ colour_mapping = {
 citation_field_name = "citation"
 
 
+def predicate_label(predicate) -> str:
+    """Human-readable label for a predicate IRI: a known label, else its local name."""
+    predicate = str(predicate)
+    known = {p["iri"]: p["label"] for p in (CONSIST_OF, SUBCLUSTER_OF, CLUSTER)}
+    if predicate in known:
+        return known[predicate]
+    if "#" in predicate:
+        return predicate.split("#")[-1]
+    return predicate.split("/")[-1]
+
+
 def add_edge(nx_graph: nx.Graph, subject, predicate, obj):
-    edge_data = {
-        "label": (
-            CONSIST_OF["label"]
-            if str(predicate) == CONSIST_OF["iri"]
-            else SUBCLUSTER_OF["label"]
-            if str(predicate) == SUBCLUSTER_OF["iri"]
-            else CLUSTER["label"]
-            if str(predicate) == CLUSTER["iri"]
-            else str(predicate).split("#")[-1]
-            if predicate and "#" in predicate
-            else str(predicate).split("/")[-1]
-        )
-    }
+    edge_data = {"label": predicate_label(predicate)}
     nx_graph.add_edge(
         str(subject),
         str(obj),
