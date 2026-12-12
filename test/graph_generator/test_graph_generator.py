@@ -208,101 +208,103 @@ def graph_generator_instance_for_schema_unit_test_with_metadata():
 @pytest.fixture()
 def expected_stable_ids():
     return {
-        URIRef("http://example.org/6b8c6e7a-60e1-5272-bc96-6263fbcc5396"),
-        URIRef("http://example.org/6637426a-b650-5d93-abee-99e8e52e763e"),
-        URIRef("http://example.org/35a0d03d-7ce2-597e-8878-da67bb0b23b5"),
-        URIRef("http://example.org/026ea297-be37-54a4-933e-29279c5385f1"),
-        URIRef("http://example.org/d7d8ede3-841a-5b20-9cd3-d20a5aa4be63"),
-        URIRef("http://example.org/70d96be3-736b-58c9-b8d8-ab57a1535698"),
-        URIRef("http://example.org/040a09dc-9219-5812-8f0b-112935b0f21c"),
-        URIRef("http://example.org/f28734b4-1c97-54a1-890f-0086dacbd7a3"),
-        URIRef("http://example.org/61a31377-a156-538c-b24f-f0f4ec0c55bc"),
-        URIRef("http://example.org/e239d685-8130-5260-a1cc-cae8875b916e"),
-        URIRef("http://example.org/0e6fba5e-4d94-51ec-a413-7c4ff8b0192d"),
-        URIRef("http://example.org/febe1fce-f128-5214-9acc-c98b1dc032d0"),
-        URIRef("http://example.org/a584510c-57c1-5341-80c4-25e2357fb1cb"),
-        URIRef("http://example.org/4aedaf72-be05-57a4-ad83-357742650904"),
-        URIRef("http://example.org/910c088b-0f76-5440-b4af-4c5d1c575b6c"),
-        URIRef("http://example.org/db34b5c9-921d-52bc-8f09-3393784fdd76"),
-        URIRef("http://example.org/2e6aaf57-616b-5bc1-95e3-be985c9efddc"),
-        URIRef("http://example.org/74b615a3-ced3-5cc3-9b34-6805b84c80cc"),
-        URIRef("http://example.org/dd578556-05ed-59f6-b734-fb1bba5b3d67"),
-        URIRef("http://example.org/7ae9cc3e-c9d4-5072-bb23-73703abbd61f"),
-        URIRef("http://example.org/e215cbb5-ce0c-51b5-b146-06cac99d1d00"),
-        URIRef("http://example.org/2bb80824-e368-5127-a5b0-512f4b495c14"),
-        URIRef("http://example.org/38df699e-26e6-558f-a0c8-b6df9211adee"),
-        URIRef("http://example.org/df2bb7b4-7154-52e4-8c02-13e8b8b43250"),
-        URIRef("http://example.org/ffbacf1a-59f6-5aa2-bbf0-2327afa969a7"),
-        URIRef("http://example.org/443b83af-ae41-5879-94fe-de7093ece241"),
-        URIRef("http://example.org/85360cdc-6cff-52ac-b0bc-4b6f0b5fd5b3"),
-        URIRef("http://example.org/409cb2da-d9d5-52f9-b1c1-af5a08ea6295"),
-        URIRef("http://example.org/caf45aa6-2c7d-5ce4-9f46-2acb6c5a305f"),
-        URIRef("http://example.org/daafa670-cc22-56dc-8fb3-3fba2390a350"),
-        URIRef("http://example.org/b5687b1f-be71-5b31-914a-2070a129297b"),
-        URIRef("http://example.org/1c4a6bb0-63d7-5102-813a-0e6378244a34"),
-        URIRef("http://example.org/7ae5fcb4-5df8-5214-a150-2cfc6fa5c06c"),
-        URIRef("http://example.org/646ca9dd-ffc6-5fb7-859b-3bbac7dbbdca"),
-        URIRef("http://example.org/710ab24d-e2ed-56ee-855a-9ff086cb8a97"),
-        URIRef("http://example.org/2c20973f-10c8-5ca4-8623-64e38d98458e"),
-        URIRef("http://example.org/52e3fa21-f1ed-5ef7-b47e-5c4b875e18c2"),
-        URIRef("http://example.org/ab520336-e633-5c4e-8086-c7e4e281a3fc"),
-        URIRef("http://example.org/16b614ec-f0f1-5cc2-931d-2e8465b237ce"),
-        URIRef("http://example.org/1ed21fba-45d3-5b43-93c0-0f9b27490b00"),
-        URIRef("http://example.org/f1d3abc5-a927-5371-a3a2-61f35dc69ff2"),
-        URIRef("http://example.org/a8682c5b-f4f1-5baf-9a7a-5987bbd678b9"),
-        URIRef("http://example.org/f2ce8660-15be-5fbb-a53e-e43df111b5bf"),
-        URIRef("http://example.org/511e7f73-91f2-5067-9dd4-f76b6ca093c7"),
-        URIRef("http://example.org/943de3dd-3168-5e81-9e1a-298c1952ca31"),
-        URIRef("http://example.org/51aef30d-c8f7-5d17-abcd-2c5bd3ba8570"),
-        URIRef("http://example.org/0e116e68-2d16-56c3-9a38-43ae82834333"),
-        URIRef("http://example.org/9652d787-b02c-521a-9374-a46295cd47dc"),
-        URIRef("http://example.org/5bad5df9-d070-5403-a558-154b4e95168c"),
-        URIRef("http://example.org/72a14bbd-7dbf-5f08-8f5b-cb5e778b239c"),
-        URIRef("http://example.org/3f8e56f4-adde-564f-8274-b84df593873b"),
-        URIRef("http://example.org/2f73506d-024a-572a-a202-08cf6222e5c6"),
-        URIRef("http://example.org/9aaff9c9-a276-5260-bd7b-f570c4f4ac0a"),
-        URIRef("http://example.org/c667ad1d-82f9-5b21-8bae-539a9e6d85d1"),
-        URIRef("http://example.org/d549505a-3770-50f3-8af1-7f81035343a0"),
-        URIRef("http://example.org/b87d3e84-20a3-50b1-87e2-f2ef66c505ba"),
-        URIRef("http://example.org/ba2ee8d3-47a9-54c1-b14c-d1c92b905bb4"),
-        URIRef("http://example.org/c4e5e19b-3440-5453-ae53-ac9d12348784"),
-        URIRef("http://example.org/78914c73-b50b-5dd8-85f0-0af2b6584458"),
-        URIRef("http://example.org/2b302895-6be3-5953-be23-2e51015ae18e"),
-        URIRef("http://example.org/c99bfa83-ca47-58e6-9007-e984b17fc73d"),
-        URIRef("http://example.org/177d7178-f313-5cc6-a31c-7207893a4d9a"),
-        URIRef("http://example.org/c82e2caf-10c2-5ca2-822d-1c7e8fe60ac6"),
-        URIRef("http://example.org/57fccc58-dc4c-5c18-b846-35e4a464f31a"),
-        URIRef("http://example.org/3cf3e135-a988-52ac-aaae-bbf68ec3e059"),
-        URIRef("http://example.org/f6cbfed7-3643-5907-a772-142902cfbcc5"),
-        URIRef("http://example.org/2f7b8d0e-0fe0-5262-8218-2cee932617c4"),
-        URIRef("http://example.org/2a1a7dd5-2344-5553-8c35-3c4ea7541e60"),
-        URIRef("http://example.org/f598ef7d-b1c0-577d-9b73-7e9ae386d360"),
-        URIRef("http://example.org/f9fdf3a4-82d7-5252-a209-755e69f12d01"),
-        URIRef("http://example.org/07f0f2d0-3cf4-5a3a-8d05-dd9207a02a4d"),
-        URIRef("http://example.org/a0d7cd01-04b2-539c-b729-21bc12cb18db"),
-        URIRef("http://example.org/f472ede6-934f-5d16-a5ab-50fec5bea633"),
-        URIRef("http://example.org/f9a44ae3-3b9f-5ed2-aee4-efeeccc1621c"),
-        URIRef("http://example.org/fb25afeb-5c06-50c7-9334-577d898b800a"),
-        URIRef("http://example.org/5979f500-3479-5ffb-9f04-4ae819a5972e"),
-        URIRef("http://example.org/2a41fbaf-96f2-554f-b6ce-730279320ca6"),
-        URIRef("http://example.org/f7e68907-b939-522e-b180-93695ae29d7e"),
-        URIRef("http://example.org/4956d317-f11d-563e-91dc-2f582bd25ec4"),
-        URIRef("http://example.org/7c45b81c-590a-54ed-90e2-3ea74baee514"),
-        URIRef("http://example.org/c8cfedf2-9bfe-5c5f-a58f-b7d641d62005"),
-        URIRef("http://example.org/583af61e-9c09-5f34-b8aa-8dfd31845521"),
-        URIRef("http://example.org/bf6ce9ee-02d0-5c27-b2ab-99ec3b27b835"),
-        URIRef("http://example.org/a0a64307-92df-5f08-9a0f-65bafa0ac9cb"),
-        URIRef("http://example.org/c96bd95d-3274-582d-b306-26643f43920f"),
-        URIRef("http://example.org/e9c3bd54-68ff-5ff9-909e-24a347bc00c1"),
-        URIRef("http://example.org/fc9e7a46-3dd2-5abc-acbb-2803c1b0cee2"),
-        URIRef("http://example.org/0e2d71c1-2be3-5add-8e31-a6138b03ab10"),
-        URIRef("http://example.org/caeac903-9a94-5f8e-a84e-8d67f3c7a549"),
-        URIRef("http://example.org/0ad4689d-b35a-5c69-8cc4-4c88f602b74d"),
-        URIRef("http://example.org/845ffc96-dce4-5716-9fcf-6e161b83c1bd"),
-        URIRef("http://example.org/9d841256-fc35-58b8-92a1-b327e9be2be6"),
-        URIRef("http://example.org/3b747ebd-1c94-5e03-9514-e3c10195e746"),
-        URIRef("http://example.org/4d0626e4-f2c8-53ec-83dd-794fd44ab20a"),
-        URIRef("http://example.org/43aa9f66-d61b-59b2-a059-bdb03aaa082c"),
+        URIRef("http://example.org/012f75c7-6a45-5f14-b024-2423b1099f0f"),
+        URIRef("http://example.org/015d5085-2796-53fe-b6f1-a09cf7658b06"),
+        URIRef("http://example.org/0425e8a3-3b35-59ba-8338-e0b47bec7043"),
+        URIRef("http://example.org/05721c23-ec94-50ba-b9c9-864d2c17933a"),
+        URIRef("http://example.org/05996362-73de-5777-bc28-283700d56903"),
+        URIRef("http://example.org/06ccf329-62d9-5401-8c2b-18c26ed4187c"),
+        URIRef("http://example.org/0be80d0b-ae22-51d7-b135-b4a1111936c1"),
+        URIRef("http://example.org/109f7cda-423b-5a2e-8d93-331801bcd23c"),
+        URIRef("http://example.org/12b989a5-ce69-55bd-b2df-e5039aa5a06f"),
+        URIRef("http://example.org/13a70056-3068-5693-87b5-7a90db06f6ed"),
+        URIRef("http://example.org/1417d03b-3605-5c41-8b9e-80343efa2a5f"),
+        URIRef("http://example.org/1712b4f8-6cca-5ab1-ba29-985d8630f44a"),
+        URIRef("http://example.org/18884831-ab8e-5992-b72d-977721cbb7d4"),
+        URIRef("http://example.org/1dc6b26b-6aa0-5715-8d1a-71048dffa439"),
+        URIRef("http://example.org/1f52480a-84b1-5c75-95f3-06fbe8833e1b"),
+        URIRef("http://example.org/1f5c2f01-87d9-5d0e-89cb-d9aa8db5d79a"),
+        URIRef("http://example.org/22da6fbd-ab3c-5664-9c5b-94c9088d0bea"),
+        URIRef("http://example.org/2c04cf02-c20a-5c53-81a9-9b7bb4c9c402"),
+        URIRef("http://example.org/32092487-ecff-5230-b825-201b4cda0af4"),
+        URIRef("http://example.org/33494e74-24c6-59d3-8fff-9a0dfbf4c331"),
+        URIRef("http://example.org/38b9487d-e3e5-5269-a232-3615bdd35a91"),
+        URIRef("http://example.org/4790a989-e976-5c0a-bf8d-ac19afeb2c1b"),
+        URIRef("http://example.org/49d7b630-49e1-55c9-97cb-2f3128e768ac"),
+        URIRef("http://example.org/4d036061-9cae-5421-99dc-072535292d92"),
+        URIRef("http://example.org/4e293503-e846-522f-a6e6-6a7af60ccd43"),
+        URIRef("http://example.org/507100b4-aa9e-5866-b35e-b13c65282763"),
+        URIRef("http://example.org/51692bd3-c1d3-5111-a5de-018f8dc1ceea"),
+        URIRef("http://example.org/527380a9-9fe6-571d-8ba7-f8b3493d65d2"),
+        URIRef("http://example.org/550dcb6d-4b1b-5d61-b639-b8412fac0574"),
+        URIRef("http://example.org/586d2169-f593-537d-99ab-a7899be2ceb9"),
+        URIRef("http://example.org/5a0a35f5-4d37-5282-938e-e0ee2fb05caa"),
+        URIRef("http://example.org/5d21dc46-84c1-5642-8b58-e9f86a1d07ed"),
+        URIRef("http://example.org/5e40dcdc-3057-5aee-8c86-0af76ace527d"),
+        URIRef("http://example.org/6065feb1-6413-5710-995d-47330f84811b"),
+        URIRef("http://example.org/66938b70-a1a6-54c4-8c80-8e0fbbacb36a"),
+        URIRef("http://example.org/69f60c54-f15f-52b1-998a-4881320a0337"),
+        URIRef("http://example.org/6f0164c3-5ae8-544e-ad06-f790057e2c6e"),
+        URIRef("http://example.org/71d69d90-3f50-5ab8-bf2c-7834bce217cf"),
+        URIRef("http://example.org/73ad5a4c-ac9f-5d4f-a88a-6ba7c18d7253"),
+        URIRef("http://example.org/73d4f2ea-6730-5c35-b510-06810277ad2b"),
+        URIRef("http://example.org/74ab3f4a-49a4-5c20-addd-40cf92a9b918"),
+        URIRef("http://example.org/74f3701f-af74-5c77-ae28-0a6083355157"),
+        URIRef("http://example.org/7824dafe-e5f1-550a-8638-b928e0b1b3b0"),
+        URIRef("http://example.org/79b253df-f284-5418-80a5-e93dfba7e6ed"),
+        URIRef("http://example.org/7ab62d0d-e1fd-578d-9062-09e7b6285dce"),
+        URIRef("http://example.org/7da8ee60-e699-50ad-942a-88f0f8518bb5"),
+        URIRef("http://example.org/81af8320-e096-589c-a45b-8a1477770a2d"),
+        URIRef("http://example.org/82410811-9045-53df-a953-1f80c7213722"),
+        URIRef("http://example.org/8335d4e5-23f8-5f94-a828-de24687a7c25"),
+        URIRef("http://example.org/842afba5-1170-5b61-8b9e-e3c712f3f2b6"),
+        URIRef("http://example.org/849470b2-00ae-5e38-9d01-c50259933f53"),
+        URIRef("http://example.org/874d6021-258a-5883-ac4b-23df6c806729"),
+        URIRef("http://example.org/8d392e82-a200-542a-8421-7f5f6cc35bec"),
+        URIRef("http://example.org/8d98ccd3-86dd-517e-8186-dd7112dc4f09"),
+        URIRef("http://example.org/90bd64a5-8520-5c8d-b62d-e8f976340f89"),
+        URIRef("http://example.org/929a93df-4ba0-59f2-a9f9-6292e3a44c3c"),
+        URIRef("http://example.org/930352c4-ecee-51aa-8013-7288a1ac29e0"),
+        URIRef("http://example.org/9a32766f-7a29-59e0-bc99-52798840bd00"),
+        URIRef("http://example.org/9fd229c3-2cb8-540e-a277-2de7b6cff1f2"),
+        URIRef("http://example.org/a081c0a7-104a-5a7a-890e-b71b0100d3c7"),
+        URIRef("http://example.org/a0a1cf9d-2b61-5729-b2d4-cd292e990e76"),
+        URIRef("http://example.org/a45d63b5-5998-5c9f-8b68-2fb9a93765c5"),
+        URIRef("http://example.org/a4ed5378-511e-50c1-9869-9fc05b433184"),
+        URIRef("http://example.org/a677c466-70ad-5fe2-909a-6c3d18c7fe3d"),
+        URIRef("http://example.org/a683c44d-ee9e-5fa5-b492-a408ce5878d3"),
+        URIRef("http://example.org/a754bba8-7f50-5402-9406-9e0cd03b0893"),
+        URIRef("http://example.org/aa0d9cf7-ed9a-5f6b-9a07-3afc75946c20"),
+        URIRef("http://example.org/aab14008-48a9-5433-9493-b2cb3fcea536"),
+        URIRef("http://example.org/ac6b67dc-9188-50d9-9437-56f1060b01cf"),
+        URIRef("http://example.org/aec6bebd-fb67-554d-82f1-c78f7a5f54da"),
+        URIRef("http://example.org/b24e9a2c-2aec-5fdf-84f8-551604a8caf0"),
+        URIRef("http://example.org/b6b4bdb7-29ec-5aa4-90e8-a44c714d21fb"),
+        URIRef("http://example.org/b76949cf-36a4-56bf-9518-2009b76c5fd3"),
+        URIRef("http://example.org/b8edc725-1c90-50ed-a4fd-9773e3f41131"),
+        URIRef("http://example.org/bc910ccd-8fd2-5c5d-b33f-a948d12eb570"),
+        URIRef("http://example.org/bda3e8bd-ef9f-5e9a-bc06-5e986ba41f47"),
+        URIRef("http://example.org/bedcfa35-2b17-5895-b8c4-e826abf5fb15"),
+        URIRef("http://example.org/c050a083-999b-53c1-b6b6-73d8fe7104e6"),
+        URIRef("http://example.org/c096d436-c561-5800-b766-16ffb1b46eed"),
+        URIRef("http://example.org/c2b9f921-02fb-5ce8-82ad-121a535a0e1b"),
+        URIRef("http://example.org/c7583cf6-5739-5fc7-9f6c-683a7b0fc929"),
+        URIRef("http://example.org/c846c2d7-45f6-508d-8e75-8afa7ede79f0"),
+        URIRef("http://example.org/c8e74a3c-0e5e-58bd-96c5-3d630c8b8ff8"),
+        URIRef("http://example.org/cc7207cb-b317-5280-8d0d-813727ada870"),
+        URIRef("http://example.org/cca94b6b-357f-57e3-8b9a-2598abd1c127"),
+        URIRef("http://example.org/d072b7dc-69bd-5026-a5a6-15c2f587c8de"),
+        URIRef("http://example.org/d29a254c-e041-55cb-a7ea-72e714ee69c8"),
+        URIRef("http://example.org/da71748a-7975-5bef-a570-0adaa57e7af6"),
+        URIRef("http://example.org/df75edfb-4362-5200-a2b1-8f201d0d3496"),
+        URIRef("http://example.org/e127a67e-8363-5172-9f0a-587716930b83"),
+        URIRef("http://example.org/e352ec6b-ee18-58c1-9cbe-29e22357a3f5"),
+        URIRef("http://example.org/e73dfb05-3f6a-54e4-8df2-34701b9330d5"),
+        URIRef("http://example.org/ea241d1c-e25e-5c42-8e1d-41ae4b7fa9a8"),
+        URIRef("http://example.org/f647d679-3a1f-508c-80e6-0483ad69084b"),
+        URIRef("http://example.org/f8c36937-7470-5ffa-97ec-b15c62b0754c"),
+        URIRef("http://example.org/fa49949f-bd33-5858-a1ed-c4721bd774b6"),
+        URIRef("http://example.org/fcc251d3-1c41-5f5b-b93e-61483990d0ab"),
     }
 
 
@@ -366,13 +368,13 @@ def test_generate_rdf_graph_with_merge(graph_generator_instance_for_kidney, expe
         )
         == expected_stable_ids
     )
-    assert len(graph_generator.graph) == 922
+    assert len(graph_generator.graph) == 1003
     assert (
-        len([[s, p, o] for s, p, o in graph_generator.graph.triples((None, RDF.type, None))]) == 146
+        len([[s, p, o] for s, p, o in graph_generator.graph.triples((None, RDF.type, None))]) == 178
     )
     assert (
         len([[s, p, o] for s, p, o in graph_generator.graph.triples((None, RDFS.label, None))])
-        == 21
+        == 31
     )
     assert (
         len(
@@ -383,7 +385,7 @@ def test_generate_rdf_graph_with_merge(graph_generator_instance_for_kidney, expe
                 )
             ]
         )
-        == 90
+        == 92
     )
     assert (
         len(
@@ -394,7 +396,7 @@ def test_generate_rdf_graph_with_merge(graph_generator_instance_for_kidney, expe
                 )
             ]
         )
-        == 16
+        == 26
     )
 
     graph_generator.graph = Graph().add(
@@ -408,9 +410,9 @@ def test_generate_rdf_graph_with_merge(graph_generator_instance_for_kidney, expe
 def test_generate_rdf_graph_without_merge(graph_generator_instance_for_kidney):
     graph_generator = graph_generator_instance_for_kidney
     graph_generator.generate_rdf_graph()
-    assert len(graph_generator.graph) == 3399
+    assert len(graph_generator.graph) == 3572
     assert (
-        len([[s, p, o] for s, p, o in graph_generator.graph.triples((None, RDF.type, None))]) == 312
+        len([[s, p, o] for s, p, o in graph_generator.graph.triples((None, RDF.type, None))]) == 352
     )
 
 
@@ -437,11 +439,11 @@ def test_enrich_rdf_graph_with_merge(graph_generator_instance_for_kidney):
     graph_generator = graph_generator_instance_for_kidney
     graph_generator.generate_rdf_graph(merge=True)
 
-    assert len(graph_generator.graph) == 922
+    assert len(graph_generator.graph) == 1003
 
     graph_generator.enrich_rdf_graph()
 
-    assert len(graph_generator.graph) == 1426
+    assert len(graph_generator.graph) == 1511
     assert (
         URIRef(CONSIST_OF.get("iri")),
         RDFS.label,
@@ -458,7 +460,7 @@ def test_enrich_rdf_graph_with_merge(graph_generator_instance_for_kidney):
                 if str(s).startswith("http://purl.obolibrary.org/obo/CL_")
             ]
         )
-        == 536
+        == 560
     )
 
 
@@ -466,11 +468,11 @@ def test_enrich_rdf_graph_without_merge(graph_generator_instance_for_kidney):
     graph_generator = graph_generator_instance_for_kidney
     graph_generator.generate_rdf_graph()
 
-    assert len(graph_generator.graph) == 3399
+    assert len(graph_generator.graph) == 3572
 
     graph_generator.enrich_rdf_graph()
 
-    assert len(graph_generator.graph) == 3903
+    assert len(graph_generator.graph) == 4080
 
 
 def test_save_rdf_graph(graph_generator_instance_for_kidney):

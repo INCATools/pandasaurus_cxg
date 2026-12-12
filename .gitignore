@@ -135,6 +135,9 @@ dmypy.json
 
 # AnnData exports
 *.h5ad
+# slim test fixtures, built by test/data/build_fixtures.py
+!test/data/human_kidney.h5ad
+!test/data/immune_example.h5ad
 
 # Root-level generated/data files
 /*.bak

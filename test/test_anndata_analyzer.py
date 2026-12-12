@@ -61,7 +61,8 @@ def test_init_without_uns(sample_anndata_without_uns):
         "diabetes_history, eGFR, experiment, glycoprotein.score, hypertension, id, library, "
         "matrisome.score, nCount_RNA, nFeature_RNA, pagoda_k100_infomap_coembed, percent.cortex, "
         "percent.er, percent.medulla, percent.mt, proteoglycan.score, region.l1, region.l2, "
-        "specimen, state, state.l2, structure, subclass.full, subclass.l1, subclass.l2, subclass.l3"
+        "sample_tissue_type, specimen, state, state.l2, structure, subclass.full, subclass.l1, "
+        "subclass.l2, subclass.l3"
     )
 
     assert isinstance(exception, ValueError)
@@ -91,7 +92,7 @@ def test_co_annotation_report_without_enrichment(sample_anndata_without_uns, aut
     report_df = analyzer.co_annotation_report()
 
     assert isinstance(report_df, pd.DataFrame)
-    assert report_df.shape == (1896, 5)
+    assert report_df.shape == (1936, 5)
 
 
 def test_co_annotation_report_with_enrichment(sample_anndata_without_uns, author_cell_type_list):
@@ -102,7 +103,7 @@ def test_co_annotation_report_with_enrichment(sample_anndata_without_uns, author
     report_df = analyzer.co_annotation_report(enrich=True)
 
     assert isinstance(report_df, pd.DataFrame)
-    assert report_df.shape == (1896, 5)
+    assert report_df.shape == (2146, 5)
 
 
 def test_co_annotation_report_with_disease_filter(
