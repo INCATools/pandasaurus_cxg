@@ -38,6 +38,10 @@ jobs:
           cache: poetry
 
       - name: Install dependencies
+        env:
+          # pygraphviz 1.11 does not build against the runner's graphviz/GCC
+          # otherwise: incompatible-pointer-types is a hard error there
+          CFLAGS: -Wno-error=incompatible-pointer-types
         run: |
           poetry env use python
           poetry install --with dev
