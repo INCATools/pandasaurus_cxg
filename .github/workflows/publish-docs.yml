@@ -35,6 +35,9 @@ jobs:
           poetry run make html
         env:
           POETRY_VIRTUALENVS_IN_PROJECT: true
+          # pygraphviz 1.11 does not build against the runner's graphviz/GCC
+          # otherwise: incompatible-pointer-types is a hard error there
+          CFLAGS: -Wno-error=incompatible-pointer-types
 
       - name: Deploy documentation.
         if: ${{ github.event_name == 'push' }}
