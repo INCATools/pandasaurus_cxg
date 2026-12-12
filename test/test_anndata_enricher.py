@@ -96,7 +96,7 @@ def test_init_custom_fields(sample_immune_data):
         "CL:0000909": "CD8-positive, alpha-beta memory T cell",
         "CL:0000900": "naive thymus-derived CD8-positive, alpha-beta T cell",
         "CL:0000895": "naive thymus-derived CD4-positive, alpha-beta T cell",
-        "CL:0000940": "mucosal invariant T cell",
+        "CL:0000940": "mucosal-associated invariant T cell",
         "CL:0000813": "memory T cell",
         "CL:0000809": "double-positive, alpha-beta thymocyte",
         "CL:0002489": "double negative thymocyte",
