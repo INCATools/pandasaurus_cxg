@@ -1,10 +1,8 @@
 import json
-import textwrap
 import uuid
 from enum import Enum
 from typing import Dict, List, Optional, Tuple, Union
 
-import matplotlib.pyplot as plt
 import networkx as nx
 from pandasaurus.graph.graph_generator import GraphGenerator as graphgen
 from rdflib import OWL, RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
@@ -16,15 +14,9 @@ from pandasaurus_cxg.enrichment_analysis import (
     AnndataEnrichmentAnalyzer,
 )
 from pandasaurus_cxg.graph_generator.graph_generator_utils import (
-    add_edge,
-    add_node,
-    add_outgoing_edges_to_subgraph,
     citation_field_name,
-    colour_mapping,
     curie_to_iri,
     extract_dataset_version_id,
-    find_and_rotate_center_layout,
-    generate_subgraph,
     get_census_version_cached,
     get_cxg_dataset_url,
     ncname_safe,
@@ -39,6 +31,11 @@ from pandasaurus_cxg.graph_generator.graph_predicates import (
     DATASET,
     HAS_SOURCE,
     SUBCLUSTER_OF,
+)
+from pandasaurus_cxg.graph_generator.graph_visualisation import (
+    draw_interactive,
+    draw_static,
+    rdf_to_networkx,
 )
 from pandasaurus_cxg.utils.exceptions import (
     InvalidGraphFormat,
@@ -443,22 +440,110 @@ class GraphGenerator:
             valid_formats = [valid_format.value for valid_format in RDFFormat]
             raise InvalidGraphFormat(_format, valid_formats)
 
+    def _resolve_start_nodes(
+        self,
+        graph: Graph,
+        start_node: Optional[List[str]],
+        node_selector: Optional[Dict[str, str]],
+    ) -> Optional[List[str]]:
+        if node_selector:
+            if not {"property", "value"}.issubset(node_selector.keys()):
+                raise ValueError("node_selector must contain 'property' and 'value' keys")
+            start_node = select_node_with_property(
+                graph, node_selector.get("property"), node_selector.get("value")
+            )
+            if not start_node:
+                raise ValueError(f"No node matches the node_selector {node_selector}.")
+        if start_node:
+            subjects = set(graph.subjects())
+            for node in start_node:
+                if URIRef(node) not in subjects:
+                    raise ValueError(
+                        f"None of the nodes in the list {node} exist in the RDF graph."
+                    )
+        return start_node
+
+    def to_networkx(
+        self,
+        predicate: Optional[Union[str, List[str]]] = None,
+        start_node: Optional[List[str]] = None,
+        node_selector: Optional[Dict[str, str]] = None,
+        file_path: Optional[str] = None,
+        bottom_up: bool = True,
+        include_metadata: bool = True,
+        exclude_predicates: Optional[List[str]] = None,
+        transitive_reduction: bool = True,
+    ) -> nx.MultiDiGraph:
+        """
+        Converts the RDF graph (or part of it) into a ``networkx.MultiDiGraph``.
+
+        OWL restrictions become ``composed primarily of`` edges and the metadata added by
+        ``add_metadata_nodes`` becomes edges with a ``percentage`` attribute. Nodes are keyed
+        by IRI and carry ``label``, ``category`` (e.g. ``cell_cluster``, ``cell_type``,
+        ``anatomy``) and their literal annotations such as ``cell_count``. The result can be
+        drawn with ``visualize_rdf_graph`` or used with any networkx tool (e.g.
+        ``nx.write_graphml`` for Cytoscape or Gephi).
+
+        Args:
+            predicate: Only keep edges with this predicate, or any of a list of predicates:
+                a full IRI, a CURIE such as ``obo:RO_0015003`` or a local name in the graph's
+                ``ns`` namespace.
+            start_node: IRIs to start a traversal from. Defaults to the whole graph.
+            node_selector: Select start nodes by property instead of IRI, e.g.
+                ``{'property': 'label', 'value': 'B cell'}`` or
+                ``{'property': 'cell_type', 'value': 'B cell'}``.
+            file_path: Path to a TTL file to read the graph from instead of this instance's graph.
+            bottom_up: Follow edges towards parents (True) or towards children (False).
+            include_metadata: Keep metadata edges (tissue, disease, development stage, ...).
+            exclude_predicates: Predicates to drop, e.g. ``["dcterms:source"]``.
+            transitive_reduction: Remove redundant ``subcluster of`` and ``subClassOf`` edges.
+
+        Raises:
+            ValueError: If a start node does not exist, or if ``predicate`` gives no edges.
+        """
+        graph = Graph().parse(file_path, format="ttl") if file_path else self.graph
+        start_node = self._resolve_start_nodes(graph, start_node, node_selector)
+        nx_graph = rdf_to_networkx(
+            graph,
+            predicate=predicate,
+            start_node=start_node,
+            bottom_up=bottom_up,
+            exclude_predicates=exclude_predicates,
+            transitive_reduction=transitive_reduction,
+            include_metadata=include_metadata,
+        )
+        if predicate and nx_graph.number_of_edges() == 0:
+            raise ValueError(f"The {predicate} relation does not exist in the graph")
+        return nx_graph
+
     def visualize_rdf_graph(
         self,
-        predicate: Optional[str] = None,
+        predicate: Optional[Union[str, List[str]]] = None,
         start_node: Optional[List[str]] = None,
         node_selector: Optional[Dict[str, str]] = None,
         file_path: Optional[str] = None,
         bottom_up: Optional[bool] = True,
+        interactive: bool = False,
+        output_path: Optional[str] = None,
+        show: bool = True,
+        layout: str = "auto",
+        rankdir: str = "BT",
+        include_metadata: bool = True,
+        exclude_predicates: Optional[List[str]] = None,
     ):
         """
-        Visualizes an RDF graph using NetworkX and Matplotlib, focusing on specified nodes and predicates.
+        Visualizes the RDF graph, or the part of it selected by ``start_node``/``predicate``.
+
+        Nodes are coloured by category (cell cluster, CL cell type, tissue, disease, ...) and
+        cell clusters are sized by cell count. Edges are styled by relation, and metadata edges
+        show the percentage of cells.
 
         Args:
-            predicate: The predicate URI to visualize relationships. Defaults to None.
-                If provided, the visualization will show relationships with this predicate.
-            start_node: A list of starting node URIs for visualization. Defaults to None.
-                If provided, the visualization will focus on these nodes and their relationships.
+            predicate: The predicate (or list of predicates) to follow: a full IRI, a CURIE such as
+                ``obo:RO_0015003`` or a local name in the graph's ``ns`` namespace.
+                Defaults to all predicates.
+            start_node: A list of starting node URIs. If provided, only nodes reachable from
+                these nodes are shown.
             node_selector: A dictionary specifying how to select a node when node URIs are not used.
                 Defaults to None. The dictionary should have the following format:
 
@@ -473,113 +558,59 @@ class GraphGenerator:
             file_path: Path to an RDF file in TTL format to load the graph from. Defaults to None.
                 If provided, the graph will be loaded from this file. If empty, the method
                 will use the instance's 'graph' attribute.
-            bottom_up: Determines the graph visualization approach. The default approach is
-                bottom-up (default=True). Set it to False for a top-down approach.
+            bottom_up: Determines the graph traversal from ``start_node``. The default approach is
+                bottom-up, towards parents (default=True). Set it to False for a top-down approach.
+            interactive: Write an interactive HTML page (needs pyvis) instead of a matplotlib
+                figure. Hover a node to see its IRI and annotations.
+            output_path: Save the result here: an image (.png, .svg, .pdf) for static
+                figures, or an .html file for interactive ones (default ``graph.html``).
+            show: Display the result (``plt.show()``, or inline in Jupyter for interactive).
+            layout: Static layout: ``"auto"`` (graphviz when pygraphviz is installed, otherwise
+                a built-in layered layout), ``"dot"``, ``"layered"`` or ``"spring"``.
+            rankdir: Where parents are drawn: ``"BT"`` on top (default), ``"TB"`` at the bottom,
+                ``"RL"`` on the left or ``"LR"`` on the right. ``"RL"`` suits wide, shallow trees.
+            include_metadata: Show metadata edges added by ``add_metadata_nodes``.
+            exclude_predicates: Predicates to hide, e.g. ``["dcterms:source"]``.
+
+        Returns:
+            For static plots, the matplotlib figure when ``show=False`` (``None`` once shown, so
+            Jupyter does not display it twice). For interactive plots, the path of the HTML file.
 
         Raises:
             ValueError: If the 'predicate' does not exist in the graph or if none of the 'start_node'
                 URIs exist in the RDF graph.
 
         Note:
-            - The method uses NetworkX to create a hierarchical tree visualization of the RDF graph.
-            - The visualization is focused on specific nodes and their relationships using the 'start_node'
-              and 'predicate' parameters.
-            - If the 'start_node' and 'predicate' parameter are not provided all graph will be visualized.
-              Since it is not optimized to visualize all graph, it is not suggested to use without
-              setting these parameters.
-
+            Large graphs are easier to explore with ``interactive=True`` or by narrowing the
+            view with ``start_node`` and ``predicate``. Use ``to_networkx`` to get the
+            underlying networkx graph.
         """
-        # TODO visualize all graph, with parametric annotation properties to better visualize the nodes.
-        # TODO apply redundancy striping to owl directly
-        graph = Graph().parse(file_path, format="ttl") if file_path else self.graph
-        if predicate and not graph.query(f"ASK {{ ?s {self.ns[predicate].n3()} ?o }}"):
-            raise ValueError(f"The {self.ns[predicate]} relation does not exist in the graph")
-        required_keys = {"property", "value"}
-        if node_selector:
-            if not required_keys.issubset(node_selector.keys()):
-                raise ValueError("node_selector must contain 'property' and 'value' keys")
-            start_node = select_node_with_property(
-                graph, node_selector.get("property"), node_selector.get("value")
-            )
-        if start_node:
-            for node in start_node:
-                if not URIRef(node) in graph.subjects():
-                    raise ValueError(
-                        f"None of the nodes in the list {node} exist in the RDF graph."
-                    )
-
-        stack = [URIRef(node) for node in start_node] if start_node else None
-        predicate_uri = URIRef(predicate) if predicate else None
-
-        subgraph = generate_subgraph(graph, predicate_uri, stack, bottom_up)
-
-        # TODO Discussion: Is it necessary to visualize a subgraph containing only the specified predicate if a start_node is not provided?
-        if not start_node:
-            subgraph = add_outgoing_edges_to_subgraph(graph, predicate_uri)
-
-        nx_graph = nx.DiGraph()
-        for s, p, o in subgraph:
-            if isinstance(o, URIRef) and p != RDF.type:
-                add_edge(nx_graph, s, p, o)
-            elif p == RDFS.label:
-                add_node(nx_graph, s, {"label": str(o)})
-            elif p == RDF.type:
-                add_node(nx_graph, s, {"type": str(o)})
-
-        # Identify and remove nodes without any edge
-        # cell cluster type generate a node independent of the whole graph. this fixes it
-        if len(nx_graph.nodes()) != 1:
-            nodes_to_remove = [
-                node for node, degree in dict(nx_graph.degree()).items() if degree == 0
-            ]
-            nx_graph.remove_nodes_from(nodes_to_remove)
-
-        # Apply transitive reduction to remove redundancy
-        transitive_reduction_graph = nx.transitive_reduction(nx_graph)
-        transitive_reduction_graph.add_nodes_from(nx_graph.nodes(data=True))
-        transitive_reduction_graph.add_edges_from(
-            (u, v, nx_graph.edges[u, v]) for u, v in transitive_reduction_graph.edges
+        nx_graph = self.to_networkx(
+            predicate=predicate,
+            start_node=start_node,
+            node_selector=node_selector,
+            file_path=file_path,
+            bottom_up=bottom_up,
+            include_metadata=include_metadata,
+            exclude_predicates=exclude_predicates,
         )
+        if interactive:
+            output_path = output_path or "graph.html"
+            in_notebook = show and _in_notebook()
+            result = draw_interactive(nx_graph, output_path=output_path, notebook=in_notebook)
+            if in_notebook:
+                from IPython.display import display
 
-        node_colors = []
-        # Get node colors based on node types
-        for node in transitive_reduction_graph.nodes:
-            node_colors.append(
-                colour_mapping.get(transitive_reduction_graph.nodes[node]["type"], "red")
-            )
+                display(result)
+            return output_path
 
-        pos = find_and_rotate_center_layout(transitive_reduction_graph)
-        plt.figure(figsize=(10, 10))
+        import matplotlib.pyplot as plt
 
-        # Plot the graph as a hierarchical tree
-        node_labels = nx.get_node_attributes(transitive_reduction_graph, "label")
-        node_labels = {
-            node: "\n".join(textwrap.wrap(label, width=10)) for node, label in node_labels.items()
-        }
-        nx.draw(
-            transitive_reduction_graph,
-            pos,
-            with_labels=True,
-            labels=node_labels,
-            node_size=2000,
-            node_color=node_colors,
-            font_size=8,
-            font_weight="bold",
-        )
-        # Draw edge labels on the graph
-        edge_labels = nx.get_edge_attributes(transitive_reduction_graph, "label")
-        edge_labels = {
-            edge: "\n".join(textwrap.wrap(label, width=10)) for edge, label in edge_labels.items()
-        }
-        # edge_labels_formatted = {edge: label for edge, label in edge_labels.items()}
-        nx.draw_networkx_edge_labels(
-            transitive_reduction_graph,
-            pos,
-            edge_labels=edge_labels,
-            font_size=8,
-            font_color="red",
-        )
-        plt.show()
+        fig, _ = draw_static(nx_graph, layout=layout, rankdir=rankdir, file_path=output_path)
+        if show:
+            plt.show()
+            return None
+        return fig
 
     def add_label_to_terms(self, graph_: Graph = None):
         if not self.label_priority:
@@ -682,3 +713,12 @@ class RDFFormat(Enum):
     RDF_XML = "xml"
     TURTLE = "ttl"
     NTRIPLES = "nt"
+
+
+def _in_notebook() -> bool:
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        return False
+    shell = get_ipython()
+    return shell is not None and shell.__class__.__name__ == "ZMQInteractiveShell"

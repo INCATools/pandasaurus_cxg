@@ -76,6 +76,7 @@ def test_add_outgoing_edges_to_subgraph():
 
 
 def test_find_and_rotate_center_layout():
+    pytest.importorskip("pygraphviz")
     graph = nx.DiGraph()
     graph.add_edge(1, 2)
     graph.add_edge(1, 3)

@@ -13,9 +13,18 @@ Available on [PyPi](https://pypi.org/project/pandasaurus-cxg)
 
 $ pip3 install pandasaurus_cxg
 
+Optional extras for graph visualisation:
+
+```
+pip3 install "pandasaurus_cxg[viz]"     # interactive HTML graphs (pyvis)
+pip3 install "pandasaurus_cxg[layout]"  # graphviz "dot" layout for static figures (pygraphviz)
+```
+
+Without `layout`, static figures use a built-in layered layout, so pygraphviz is no longer required.
+
 #### Detailed installation guide for pygraphviz issue
 
-During package installation, sometimes the pygraphviz package installation is failing on **macOS** due to Graphviz may be 
+During installation of the `layout` extra, the pygraphviz package installation sometimes fails on **macOS** because Graphviz may be 
 installed in a location that is not on the default search path. In this case, it may be necessary to manually 
 specify the path to the graphviz include and/or library directories. To do that use following instructions and install 
 pygraphviz manually.
@@ -65,6 +74,42 @@ gg.add_label_to_terms()
 gg.enrich_rdf_graph()
 gg.save_rdf_graph(file_name="kidney_new", _format="ttl")
 ```
+### Visualising the graph
+
+`visualize_rdf_graph` starts from one or more nodes and follows relations up (`bottom_up=True`, towards
+parents) or down (`bottom_up=False`, towards children). Nodes are coloured by category (cell cluster,
+CL cell type, tissue, disease, ...), clusters are sized by cell count and metadata edges show the
+percentage of cells.
+
+```python
+traversal = {
+    # start node: match a label or annotation; cluster IRIs change each time the graph is generated
+    "node_selector": {"property": "label", "value": "B cell"},  # or "start_node": ["<IRI>", ...]
+    # relations to follow: None for all, or one/several as IRI, CURIE or local name
+    "predicate": ["obo:RO_0015003", "obo:RO_0002473"],  # subcluster of + composed primarily of
+    "bottom_up": True,
+    "include_metadata": False,  # True adds tissue/disease/... edges with % of cells
+}
+gg.visualize_rdf_graph(**traversal, output_path="traversal.png", show=False)  # static figure
+gg.visualize_rdf_graph(**traversal, interactive=True, output_path="traversal.html", show=False)  # needs `viz`
+
+# whole cluster hierarchy, parents on the left (suits wide, shallow trees)
+gg.visualize_rdf_graph(predicate="obo:RO_0015003", rankdir="RL")
+```
+
+The interactive page is self-contained: hover a node for its IRI and annotations, drag and zoom to
+explore. In Jupyter it is also shown inline. Other options: `exclude_predicates` (e.g.
+`["dcterms:source"]`), `layout` (`"auto"`, `"dot"`, `"layered"`, `"spring"`), `rankdir` (`"BT"`,
+`"TB"`, `"LR"`, `"RL"`) and `file_path` to read a saved TTL file instead of the generated graph.
+
+To use another tool, get the networkx graph and export it, e.g. to GraphML for Cytoscape or Gephi:
+
+```python
+import networkx as nx
+G = gg.to_networkx(exclude_predicates=["dcterms:source"], include_metadata=False)
+nx.write_graphml(G, "graph.graphml")
+```
+
 More examples and detailed explanation can be found in jupyter notebook given in [Snippets](#Snippets)
 
 ## Snippets
