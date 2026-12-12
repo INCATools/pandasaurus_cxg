@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graph Visualisation &mdash; pandasaurus-cxg 0.1.3 documentation</title>
+      <link rel="stylesheet" href="../../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../../_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=360bc84d"></script>
+        <script src="../../_static/doctools.js?v=9a2dae69"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Utils" href="../utils/index.html" />
+    <link rel="prev" title="Graph Generator Utils" href="graph_generator_utils.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pandasaurus-cxg
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Library documentation</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../anndata_analyzer.html">Anndata Analyzer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../anndata_enricher.html">Anndata Enricher</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../enrichment_analysis.html">Anndata Enrichment Analysis</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">Graph Generator</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="graph_generator.html">Graph Generator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="graph_generator_utils.html">Graph Generator Utils</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Graph Visualisation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#documentation">Documentation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#module-pandasaurus_cxg.graph_generator.graph_visualisation">Functions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../utils/index.html">Utils</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../index.html#indices-and-tables">Indices and tables</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pandasaurus-cxg</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Library documentation</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Graph Generator</a></li>
+      <li class="breadcrumb-item active">Graph Visualisation</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/pandasaurus_cxg/graph_generator/graph_visualisation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="graph-visualisation">
+<h1>Graph Visualisation<a class="headerlink" href="#graph-visualisation" title="Link to this heading"></a></h1>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading"></a></h2>
+<p>Converts pandasaurus_cxg RDF graphs to networkx and draws them as static matplotlib figures or
+interactive HTML pages (pyvis, <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">pandasaurus_cxg[viz]</span></code>).</p>
+</section>
+<section id="module-pandasaurus_cxg.graph_generator.graph_visualisation">
+<span id="functions"></span><h2>Functions<a class="headerlink" href="#module-pandasaurus_cxg.graph_generator.graph_visualisation" title="Link to this heading"></a></h2>
+<p>Visualisation helpers for pandasaurus_cxg RDF graphs.</p>
+<p>The work is split in two steps:</p>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a> turns an rdflib graph into a clean <code class="docutils literal notranslate"><span class="pre">networkx.MultiDiGraph</span></code>.
+OWL restrictions (<code class="docutils literal notranslate"><span class="pre">composed</span> <span class="pre">primarily</span> <span class="pre">of</span></code>) and reified metadata axioms (<code class="docutils literal notranslate"><span class="pre">percentage</span></code>)
+become plain edges. Every node carries a <code class="docutils literal notranslate"><span class="pre">label</span></code>, a <code class="docutils literal notranslate"><span class="pre">category</span></code> and its literal
+annotations, so the graph can be used with any networkx-compatible tool.</p></li>
+<li><p><a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.draw_static" title="pandasaurus_cxg.graph_generator.graph_visualisation.draw_static"><code class="xref py py-func docutils literal notranslate"><span class="pre">draw_static()</span></code></a> (matplotlib) and <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.draw_interactive" title="pandasaurus_cxg.graph_generator.graph_visualisation.draw_interactive"><code class="xref py py-func docutils literal notranslate"><span class="pre">draw_interactive()</span></code></a> (pyvis, optional) render that
+networkx graph.</p></li>
+</ol>
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.build_pyvis_network">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">build_pyvis_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nx_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MultiDiGraph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hierarchical</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'800px'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'100%'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notebook</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#build_pyvis_network"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.build_pyvis_network" title="Link to this definition"></a></dt>
+<dd><p>Build a <code class="docutils literal notranslate"><span class="pre">pyvis.network.Network</span></code> from a graph made by <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ImportError</strong> – If pyvis is not installed.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.compute_layout">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">compute_layout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nx_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rankdir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'BT'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#compute_layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.compute_layout" title="Link to this definition"></a></dt>
+<dd><p>Compute node positions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nx_graph</strong> – Graph to lay out.</p></li>
+<li><p><strong>layout</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (graphviz dot when pygraphviz is installed, else <code class="docutils literal notranslate"><span class="pre">&quot;layered&quot;</span></code>),
+<code class="docutils literal notranslate"><span class="pre">&quot;dot&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;layered&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;spring&quot;</span></code>.</p></li>
+<li><p><strong>rankdir</strong> – Where edge targets (parents) go: <code class="docutils literal notranslate"><span class="pre">&quot;BT&quot;</span></code> on top, <code class="docutils literal notranslate"><span class="pre">&quot;TB&quot;</span></code> at the bottom,
+<code class="docutils literal notranslate"><span class="pre">&quot;RL&quot;</span></code> on the left, <code class="docutils literal notranslate"><span class="pre">&quot;LR&quot;</span></code> on the right. <code class="docutils literal notranslate"><span class="pre">&quot;RL&quot;</span></code> suits wide, shallow trees.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.draw_interactive">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">draw_interactive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nx_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MultiDiGraph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'graph.html'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hierarchical</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'800px'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notebook</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">IPython.display.HTML</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#draw_interactive"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.draw_interactive" title="Link to this definition"></a></dt>
+<dd><p>Render a graph from <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a> as a standalone interactive HTML page (pyvis).</p>
+<p>Hover a node to see its IRI and annotations; drag, zoom and pan to explore.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nx_graph</strong> – Graph from <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a>.</p></li>
+<li><p><strong>output_path</strong> – Where to write the HTML file.</p></li>
+<li><p><strong>hierarchical</strong> – Use a hierarchical layout (parents on top) instead of a force layout.</p></li>
+<li><p><strong>height</strong> – Height of the canvas.</p></li>
+<li><p><strong>notebook</strong> – Also return an IPython HTML object that shows the graph inline in Jupyter.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The output path, or an <code class="docutils literal notranslate"><span class="pre">IPython.display.HTML</span></code> object when <code class="docutils literal notranslate"><span class="pre">notebook</span></code> is True.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.draw_static">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">draw_static</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nx_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MultiDiGraph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rankdir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'BT'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">font_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_legend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#draw_static"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.draw_static" title="Link to this definition"></a></dt>
+<dd><p>Draw a graph from <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a> with matplotlib.</p>
+<p>Nodes are coloured by category and cell clusters are sized by <code class="docutils literal notranslate"><span class="pre">cell_count</span></code>. Edge colour
+and line style show the relation; metadata edges are labelled with their percentage.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>nx_graph</strong> – Graph from <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx"><code class="xref py py-func docutils literal notranslate"><span class="pre">rdf_to_networkx()</span></code></a>.</p></li>
+<li><p><strong>ax</strong> – Matplotlib axes to draw on. A new figure is created when omitted.</p></li>
+<li><p><strong>layout</strong> – See <a class="reference internal" href="#pandasaurus_cxg.graph_generator.graph_visualisation.compute_layout" title="pandasaurus_cxg.graph_generator.graph_visualisation.compute_layout"><code class="xref py py-func docutils literal notranslate"><span class="pre">compute_layout()</span></code></a>.</p></li>
+<li><p><strong>rankdir</strong> – <code class="docutils literal notranslate"><span class="pre">&quot;BT&quot;</span></code> (parents on top), <code class="docutils literal notranslate"><span class="pre">&quot;TB&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;RL&quot;</span></code> (parents left) or <code class="docutils literal notranslate"><span class="pre">&quot;LR&quot;</span></code>.</p></li>
+<li><p><strong>figsize</strong> – Figure size. Worked out from the layout when omitted.</p></li>
+<li><p><strong>label_width</strong> – Characters per line before node labels wrap.</p></li>
+<li><p><strong>font_size</strong> – Font size of node labels.</p></li>
+<li><p><strong>show_legend</strong> – Draw a legend for node categories and edge types.</p></li>
+<li><p><strong>file_path</strong> – Save the figure here (format from the extension, e.g. .png, .svg, .pdf).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(figure, axes)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.layered_layout">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">layered_layout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">nx_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rankdir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'BT'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sweeps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#layered_layout"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.layered_layout" title="Link to this definition"></a></dt>
+<dd><p>Pure-Python hierarchical layout, used when pygraphviz is not installed.</p>
+<p>Nodes are put in layers by longest path to the graph’s sinks (parents end up on top for
+<code class="docutils literal notranslate"><span class="pre">rankdir=&quot;BT&quot;</span></code>). Cycles, such as <code class="docutils literal notranslate"><span class="pre">owl:sameAs</span></code> pairs, are collapsed first. Node order in
+each layer is improved with a few barycenter sweeps to reduce edge crossings.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">rdf_to_networkx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bottom_up</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exclude_predicates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transitive_reduction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_metadata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MultiDiGraph</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#rdf_to_networkx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.rdf_to_networkx" title="Link to this definition"></a></dt>
+<dd><p>Convert a pandasaurus_cxg RDF graph into a <code class="docutils literal notranslate"><span class="pre">networkx.MultiDiGraph</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>graph</strong> – The rdflib graph.</p></li>
+<li><p><strong>predicate</strong> – Only keep edges with this predicate, or with any of a list of predicates
+(full IRI, CURIE or <code class="docutils literal notranslate"><span class="pre">ns</span></code> local name).</p></li>
+<li><p><strong>start_node</strong> – IRIs to start a traversal from. Only edges reachable from these nodes are
+kept. Without it the whole graph is converted.</p></li>
+<li><p><strong>bottom_up</strong> – Follow edges from subject to object (towards parents) when True, or from
+object to subject (towards children) when False.</p></li>
+<li><p><strong>exclude_predicates</strong> – Predicates whose edges are dropped (e.g. <code class="docutils literal notranslate"><span class="pre">dcterms:source</span></code>).</p></li>
+<li><p><strong>transitive_reduction</strong> – Remove redundant <code class="docutils literal notranslate"><span class="pre">subcluster</span> <span class="pre">of</span></code> and <code class="docutils literal notranslate"><span class="pre">subClassOf</span></code> edges.</p></li>
+<li><p><strong>include_metadata</strong> – Keep the metadata edges added by <code class="docutils literal notranslate"><span class="pre">add_metadata_nodes</span></code> (tissue,
+disease, development stage, …), labelled with the percentage of cells.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A MultiDiGraph keyed by node IRI. Nodes have <code class="docutils literal notranslate"><span class="pre">iri</span></code>, <code class="docutils literal notranslate"><span class="pre">label</span></code>, <code class="docutils literal notranslate"><span class="pre">category</span></code>, <code class="docutils literal notranslate"><span class="pre">type</span></code>
+and one attribute per literal annotation (e.g. <code class="docutils literal notranslate"><span class="pre">cell_count</span></code>). Edges are keyed by
+predicate IRI and have <code class="docutils literal notranslate"><span class="pre">predicate</span></code>, <code class="docutils literal notranslate"><span class="pre">label</span></code>, <code class="docutils literal notranslate"><span class="pre">directed</span></code> and, for metadata edges,
+<code class="docutils literal notranslate"><span class="pre">percentage</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pandasaurus_cxg.graph_generator.graph_visualisation.resolve_predicate">
+<span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.graph_generator.graph_visualisation.</span></span><span class="sig-name descname"><span class="pre">resolve_predicate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">predicate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">URIRef</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/graph_generator/graph_visualisation.html#resolve_predicate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.graph_generator.graph_visualisation.resolve_predicate" title="Link to this definition"></a></dt>
+<dd><p>Resolve a predicate given as a full IRI, a CURIE (<code class="docutils literal notranslate"><span class="pre">obo:RO_0015003</span></code>) or a local name in
+the graph’s <code class="docutils literal notranslate"><span class="pre">ns</span></code> namespace (<code class="docutils literal notranslate"><span class="pre">subcluster_of</span></code>) to a URIRef.</p>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="graph_generator_utils.html" class="btn btn-neutral float-left" title="Graph Generator Utils" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../utils/index.html" class="btn btn-neutral float-right" title="Utils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Ugur Bayindir.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

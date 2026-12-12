@@ -129,20 +129,22 @@
 <span class="n">citation_field_name</span> <span class="o">=</span> <span class="s2">&quot;citation&quot;</span>
 
 
+<div class="viewcode-block" id="predicate_label">
+<a class="viewcode-back" href="../../../pandasaurus_cxg/graph_generator/graph_generator_utils.html#pandasaurus_cxg.graph_generator.graph_generator_utils.predicate_label">[docs]</a>
+<span class="k">def</span> <span class="nf">predicate_label</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Human-readable label for a predicate IRI: a known label, else its local name.&quot;&quot;&quot;</span>
+    <span class="n">predicate</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;iri&quot;</span><span class="p">]:</span> <span class="n">p</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">CONSIST_OF</span><span class="p">,</span> <span class="n">SUBCLUSTER_OF</span><span class="p">,</span> <span class="n">CLUSTER</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">predicate</span> <span class="ow">in</span> <span class="n">known</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">known</span><span class="p">[</span><span class="n">predicate</span><span class="p">]</span>
+    <span class="k">if</span> <span class="s2">&quot;#&quot;</span> <span class="ow">in</span> <span class="n">predicate</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">predicate</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">predicate</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span></div>
+
+
+
 <span class="k">def</span> <span class="nf">add_edge</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">:</span> <span class="n">nx</span><span class="o">.</span><span class="n">Graph</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">predicate</span><span class="p">,</span> <span class="n">obj</span><span class="p">):</span>
-    <span class="n">edge_data</span> <span class="o">=</span> <span class="p">{</span>
-        <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="p">(</span>
-            <span class="n">CONSIST_OF</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span> <span class="o">==</span> <span class="n">CONSIST_OF</span><span class="p">[</span><span class="s2">&quot;iri&quot;</span><span class="p">]</span>
-            <span class="k">else</span> <span class="n">SUBCLUSTER_OF</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span> <span class="o">==</span> <span class="n">SUBCLUSTER_OF</span><span class="p">[</span><span class="s2">&quot;iri&quot;</span><span class="p">]</span>
-            <span class="k">else</span> <span class="n">CLUSTER</span><span class="p">[</span><span class="s2">&quot;label&quot;</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span> <span class="o">==</span> <span class="n">CLUSTER</span><span class="p">[</span><span class="s2">&quot;iri&quot;</span><span class="p">]</span>
-            <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">predicate</span> <span class="ow">and</span> <span class="s2">&quot;#&quot;</span> <span class="ow">in</span> <span class="n">predicate</span>
-            <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-        <span class="p">)</span>
-    <span class="p">}</span>
+    <span class="n">edge_data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="n">predicate_label</span><span class="p">(</span><span class="n">predicate</span><span class="p">)}</span>
     <span class="n">nx_graph</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span>
         <span class="nb">str</span><span class="p">(</span><span class="n">subject</span><span class="p">),</span>
         <span class="nb">str</span><span class="p">(</span><span class="n">obj</span><span class="p">),</span>

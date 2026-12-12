@@ -72,12 +72,10 @@
              
   <h1>Source code for pandasaurus_cxg.graph_generator.graph_generator</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span> <span class="nn">json</span>
-<span class="kn">import</span> <span class="nn">textwrap</span>
 <span class="kn">import</span> <span class="nn">uuid</span>
 <span class="kn">from</span> <span class="nn">enum</span> <span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
-<span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
 <span class="kn">import</span> <span class="nn">networkx</span> <span class="k">as</span> <span class="nn">nx</span>
 <span class="kn">from</span> <span class="nn">pandasaurus.graph.graph_generator</span> <span class="kn">import</span> <span class="n">GraphGenerator</span> <span class="k">as</span> <span class="n">graphgen</span>
 <span class="kn">from</span> <span class="nn">rdflib</span> <span class="kn">import</span> <span class="n">OWL</span><span class="p">,</span> <span class="n">RDF</span><span class="p">,</span> <span class="n">RDFS</span><span class="p">,</span> <span class="n">BNode</span><span class="p">,</span> <span class="n">Graph</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Namespace</span><span class="p">,</span> <span class="n">URIRef</span>
@@ -89,15 +87,9 @@
     <span class="n">AnndataEnrichmentAnalyzer</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span> <span class="nn">pandasaurus_cxg.graph_generator.graph_generator_utils</span> <span class="kn">import</span> <span class="p">(</span>
-    <span class="n">add_edge</span><span class="p">,</span>
-    <span class="n">add_node</span><span class="p">,</span>
-    <span class="n">add_outgoing_edges_to_subgraph</span><span class="p">,</span>
     <span class="n">citation_field_name</span><span class="p">,</span>
-    <span class="n">colour_mapping</span><span class="p">,</span>
     <span class="n">curie_to_iri</span><span class="p">,</span>
     <span class="n">extract_dataset_version_id</span><span class="p">,</span>
-    <span class="n">find_and_rotate_center_layout</span><span class="p">,</span>
-    <span class="n">generate_subgraph</span><span class="p">,</span>
     <span class="n">get_census_version_cached</span><span class="p">,</span>
     <span class="n">get_cxg_dataset_url</span><span class="p">,</span>
     <span class="n">ncname_safe</span><span class="p">,</span>
@@ -112,6 +104,11 @@
     <span class="n">DATASET</span><span class="p">,</span>
     <span class="n">HAS_SOURCE</span><span class="p">,</span>
     <span class="n">SUBCLUSTER_OF</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span> <span class="nn">pandasaurus_cxg.graph_generator.graph_visualisation</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">draw_interactive</span><span class="p">,</span>
+    <span class="n">draw_static</span><span class="p">,</span>
+    <span class="n">rdf_to_networkx</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span> <span class="nn">pandasaurus_cxg.utils.exceptions</span> <span class="kn">import</span> <span class="p">(</span>
     <span class="n">InvalidGraphFormat</span><span class="p">,</span>
@@ -530,24 +527,115 @@
             <span class="k">raise</span> <span class="n">InvalidGraphFormat</span><span class="p">(</span><span class="n">_format</span><span class="p">,</span> <span class="n">valid_formats</span><span class="p">)</span></div>
 
 
+    <span class="k">def</span> <span class="nf">_resolve_start_nodes</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">graph</span><span class="p">:</span> <span class="n">Graph</span><span class="p">,</span>
+        <span class="n">start_node</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
+        <span class="n">node_selector</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+        <span class="k">if</span> <span class="n">node_selector</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">{</span><span class="s2">&quot;property&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">}</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">node_selector</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;node_selector must contain &#39;property&#39; and &#39;value&#39; keys&quot;</span><span class="p">)</span>
+            <span class="n">start_node</span> <span class="o">=</span> <span class="n">select_node_with_property</span><span class="p">(</span>
+                <span class="n">graph</span><span class="p">,</span> <span class="n">node_selector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;property&quot;</span><span class="p">),</span> <span class="n">node_selector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">start_node</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No node matches the node_selector </span><span class="si">{</span><span class="n">node_selector</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">start_node</span><span class="p">:</span>
+            <span class="n">subjects</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">subjects</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">start_node</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">URIRef</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">subjects</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">&quot;None of the nodes in the list </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2"> exist in the RDF graph.&quot;</span>
+                    <span class="p">)</span>
+        <span class="k">return</span> <span class="n">start_node</span>
+
+<div class="viewcode-block" id="GraphGenerator.to_networkx">
+<a class="viewcode-back" href="../../../pandasaurus_cxg/graph_generator/graph_generator.html#pandasaurus_cxg.graph_generator.graph_generator.GraphGenerator.to_networkx">[docs]</a>
+    <span class="k">def</span> <span class="nf">to_networkx</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">predicate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">start_node</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">node_selector</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">file_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">bottom_up</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">include_metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">exclude_predicates</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">transitive_reduction</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nx</span><span class="o">.</span><span class="n">MultiDiGraph</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Converts the RDF graph (or part of it) into a ``networkx.MultiDiGraph``.</span>
+
+<span class="sd">        OWL restrictions become ``composed primarily of`` edges and the metadata added by</span>
+<span class="sd">        ``add_metadata_nodes`` becomes edges with a ``percentage`` attribute. Nodes are keyed</span>
+<span class="sd">        by IRI and carry ``label``, ``category`` (e.g. ``cell_cluster``, ``cell_type``,</span>
+<span class="sd">        ``anatomy``) and their literal annotations such as ``cell_count``. The result can be</span>
+<span class="sd">        drawn with ``visualize_rdf_graph`` or used with any networkx tool (e.g.</span>
+<span class="sd">        ``nx.write_graphml`` for Cytoscape or Gephi).</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            predicate: Only keep edges with this predicate, or any of a list of predicates:</span>
+<span class="sd">                a full IRI, a CURIE such as ``obo:RO_0015003`` or a local name in the graph&#39;s</span>
+<span class="sd">                ``ns`` namespace.</span>
+<span class="sd">            start_node: IRIs to start a traversal from. Defaults to the whole graph.</span>
+<span class="sd">            node_selector: Select start nodes by property instead of IRI, e.g.</span>
+<span class="sd">                ``{&#39;property&#39;: &#39;label&#39;, &#39;value&#39;: &#39;B cell&#39;}`` or</span>
+<span class="sd">                ``{&#39;property&#39;: &#39;cell_type&#39;, &#39;value&#39;: &#39;B cell&#39;}``.</span>
+<span class="sd">            file_path: Path to a TTL file to read the graph from instead of this instance&#39;s graph.</span>
+<span class="sd">            bottom_up: Follow edges towards parents (True) or towards children (False).</span>
+<span class="sd">            include_metadata: Keep metadata edges (tissue, disease, development stage, ...).</span>
+<span class="sd">            exclude_predicates: Predicates to drop, e.g. ``[&quot;dcterms:source&quot;]``.</span>
+<span class="sd">            transitive_reduction: Remove redundant ``subcluster of`` and ``subClassOf`` edges.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: If a start node does not exist, or if ``predicate`` gives no edges.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">()</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;ttl&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">file_path</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>
+        <span class="n">start_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_start_nodes</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">start_node</span><span class="p">,</span> <span class="n">node_selector</span><span class="p">)</span>
+        <span class="n">nx_graph</span> <span class="o">=</span> <span class="n">rdf_to_networkx</span><span class="p">(</span>
+            <span class="n">graph</span><span class="p">,</span>
+            <span class="n">predicate</span><span class="o">=</span><span class="n">predicate</span><span class="p">,</span>
+            <span class="n">start_node</span><span class="o">=</span><span class="n">start_node</span><span class="p">,</span>
+            <span class="n">bottom_up</span><span class="o">=</span><span class="n">bottom_up</span><span class="p">,</span>
+            <span class="n">exclude_predicates</span><span class="o">=</span><span class="n">exclude_predicates</span><span class="p">,</span>
+            <span class="n">transitive_reduction</span><span class="o">=</span><span class="n">transitive_reduction</span><span class="p">,</span>
+            <span class="n">include_metadata</span><span class="o">=</span><span class="n">include_metadata</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">predicate</span> <span class="ow">and</span> <span class="n">nx_graph</span><span class="o">.</span><span class="n">number_of_edges</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;The </span><span class="si">{</span><span class="n">predicate</span><span class="si">}</span><span class="s2"> relation does not exist in the graph&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">nx_graph</span></div>
+
+
 <div class="viewcode-block" id="GraphGenerator.visualize_rdf_graph">
 <a class="viewcode-back" href="../../../pandasaurus_cxg/graph_generator/graph_generator.html#pandasaurus_cxg.graph_generator.graph_generator.GraphGenerator.visualize_rdf_graph">[docs]</a>
     <span class="k">def</span> <span class="nf">visualize_rdf_graph</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">predicate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">predicate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">start_node</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">node_selector</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">file_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">bottom_up</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">interactive</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">output_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">show</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">layout</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+        <span class="n">rankdir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;BT&quot;</span><span class="p">,</span>
+        <span class="n">include_metadata</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">exclude_predicates</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Visualizes an RDF graph using NetworkX and Matplotlib, focusing on specified nodes and predicates.</span>
+<span class="sd">        Visualizes the RDF graph, or the part of it selected by ``start_node``/``predicate``.</span>
+
+<span class="sd">        Nodes are coloured by category (cell cluster, CL cell type, tissue, disease, ...) and</span>
+<span class="sd">        cell clusters are sized by cell count. Edges are styled by relation, and metadata edges</span>
+<span class="sd">        show the percentage of cells.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            predicate: The predicate URI to visualize relationships. Defaults to None.</span>
-<span class="sd">                If provided, the visualization will show relationships with this predicate.</span>
-<span class="sd">            start_node: A list of starting node URIs for visualization. Defaults to None.</span>
-<span class="sd">                If provided, the visualization will focus on these nodes and their relationships.</span>
+<span class="sd">            predicate: The predicate (or list of predicates) to follow: a full IRI, a CURIE such as</span>
+<span class="sd">                ``obo:RO_0015003`` or a local name in the graph&#39;s ``ns`` namespace.</span>
+<span class="sd">                Defaults to all predicates.</span>
+<span class="sd">            start_node: A list of starting node URIs. If provided, only nodes reachable from</span>
+<span class="sd">                these nodes are shown.</span>
 <span class="sd">            node_selector: A dictionary specifying how to select a node when node URIs are not used.</span>
 <span class="sd">                Defaults to None. The dictionary should have the following format:</span>
 
@@ -562,113 +650,59 @@
 <span class="sd">            file_path: Path to an RDF file in TTL format to load the graph from. Defaults to None.</span>
 <span class="sd">                If provided, the graph will be loaded from this file. If empty, the method</span>
 <span class="sd">                will use the instance&#39;s &#39;graph&#39; attribute.</span>
-<span class="sd">            bottom_up: Determines the graph visualization approach. The default approach is</span>
-<span class="sd">                bottom-up (default=True). Set it to False for a top-down approach.</span>
+<span class="sd">            bottom_up: Determines the graph traversal from ``start_node``. The default approach is</span>
+<span class="sd">                bottom-up, towards parents (default=True). Set it to False for a top-down approach.</span>
+<span class="sd">            interactive: Write an interactive HTML page (needs pyvis) instead of a matplotlib</span>
+<span class="sd">                figure. Hover a node to see its IRI and annotations.</span>
+<span class="sd">            output_path: Save the result here: an image (.png, .svg, .pdf) for static</span>
+<span class="sd">                figures, or an .html file for interactive ones (default ``graph.html``).</span>
+<span class="sd">            show: Display the result (``plt.show()``, or inline in Jupyter for interactive).</span>
+<span class="sd">            layout: Static layout: ``&quot;auto&quot;`` (graphviz when pygraphviz is installed, otherwise</span>
+<span class="sd">                a built-in layered layout), ``&quot;dot&quot;``, ``&quot;layered&quot;`` or ``&quot;spring&quot;``.</span>
+<span class="sd">            rankdir: Where parents are drawn: ``&quot;BT&quot;`` on top (default), ``&quot;TB&quot;`` at the bottom,</span>
+<span class="sd">                ``&quot;RL&quot;`` on the left or ``&quot;LR&quot;`` on the right. ``&quot;RL&quot;`` suits wide, shallow trees.</span>
+<span class="sd">            include_metadata: Show metadata edges added by ``add_metadata_nodes``.</span>
+<span class="sd">            exclude_predicates: Predicates to hide, e.g. ``[&quot;dcterms:source&quot;]``.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            For static plots, the matplotlib figure when ``show=False`` (``None`` once shown, so</span>
+<span class="sd">            Jupyter does not display it twice). For interactive plots, the path of the HTML file.</span>
 
 <span class="sd">        Raises:</span>
 <span class="sd">            ValueError: If the &#39;predicate&#39; does not exist in the graph or if none of the &#39;start_node&#39;</span>
 <span class="sd">                URIs exist in the RDF graph.</span>
 
 <span class="sd">        Note:</span>
-<span class="sd">            - The method uses NetworkX to create a hierarchical tree visualization of the RDF graph.</span>
-<span class="sd">            - The visualization is focused on specific nodes and their relationships using the &#39;start_node&#39;</span>
-<span class="sd">              and &#39;predicate&#39; parameters.</span>
-<span class="sd">            - If the &#39;start_node&#39; and &#39;predicate&#39; parameter are not provided all graph will be visualized.</span>
-<span class="sd">              Since it is not optimized to visualize all graph, it is not suggested to use without</span>
-<span class="sd">              setting these parameters.</span>
-
+<span class="sd">            Large graphs are easier to explore with ``interactive=True`` or by narrowing the</span>
+<span class="sd">            view with ``start_node`` and ``predicate``. Use ``to_networkx`` to get the</span>
+<span class="sd">            underlying networkx graph.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># TODO visualize all graph, with parametric annotation properties to better visualize the nodes.</span>
-        <span class="c1"># TODO apply redundancy striping to owl directly</span>
-        <span class="n">graph</span> <span class="o">=</span> <span class="n">Graph</span><span class="p">()</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="nb">format</span><span class="o">=</span><span class="s2">&quot;ttl&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">file_path</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">graph</span>
-        <span class="k">if</span> <span class="n">predicate</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">graph</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;ASK </span><span class="se">{{</span><span class="s2"> ?s </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ns</span><span class="p">[</span><span class="n">predicate</span><span class="p">]</span><span class="o">.</span><span class="n">n3</span><span class="p">()</span><span class="si">}</span><span class="s2"> ?o </span><span class="se">}}</span><span class="s2">&quot;</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;The </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">ns</span><span class="p">[</span><span class="n">predicate</span><span class="p">]</span><span class="si">}</span><span class="s2"> relation does not exist in the graph&quot;</span><span class="p">)</span>
-        <span class="n">required_keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;property&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">}</span>
-        <span class="k">if</span> <span class="n">node_selector</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">required_keys</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">node_selector</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;node_selector must contain &#39;property&#39; and &#39;value&#39; keys&quot;</span><span class="p">)</span>
-            <span class="n">start_node</span> <span class="o">=</span> <span class="n">select_node_with_property</span><span class="p">(</span>
-                <span class="n">graph</span><span class="p">,</span> <span class="n">node_selector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;property&quot;</span><span class="p">),</span> <span class="n">node_selector</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;value&quot;</span><span class="p">)</span>
-            <span class="p">)</span>
-        <span class="k">if</span> <span class="n">start_node</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">start_node</span><span class="p">:</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">URIRef</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">subjects</span><span class="p">():</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">&quot;None of the nodes in the list </span><span class="si">{</span><span class="n">node</span><span class="si">}</span><span class="s2"> exist in the RDF graph.&quot;</span>
-                    <span class="p">)</span>
-
-        <span class="n">stack</span> <span class="o">=</span> <span class="p">[</span><span class="n">URIRef</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">start_node</span><span class="p">]</span> <span class="k">if</span> <span class="n">start_node</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">predicate_uri</span> <span class="o">=</span> <span class="n">URIRef</span><span class="p">(</span><span class="n">predicate</span><span class="p">)</span> <span class="k">if</span> <span class="n">predicate</span> <span class="k">else</span> <span class="kc">None</span>
-
-        <span class="n">subgraph</span> <span class="o">=</span> <span class="n">generate_subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">predicate_uri</span><span class="p">,</span> <span class="n">stack</span><span class="p">,</span> <span class="n">bottom_up</span><span class="p">)</span>
-
-        <span class="c1"># TODO Discussion: Is it necessary to visualize a subgraph containing only the specified predicate if a start_node is not provided?</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">start_node</span><span class="p">:</span>
-            <span class="n">subgraph</span> <span class="o">=</span> <span class="n">add_outgoing_edges_to_subgraph</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">predicate_uri</span><span class="p">)</span>
-
-        <span class="n">nx_graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
-        <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">subgraph</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">o</span><span class="p">,</span> <span class="n">URIRef</span><span class="p">)</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">!=</span> <span class="n">RDF</span><span class="o">.</span><span class="n">type</span><span class="p">:</span>
-                <span class="n">add_edge</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">o</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="n">p</span> <span class="o">==</span> <span class="n">RDFS</span><span class="o">.</span><span class="n">label</span><span class="p">:</span>
-                <span class="n">add_node</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">o</span><span class="p">)})</span>
-            <span class="k">elif</span> <span class="n">p</span> <span class="o">==</span> <span class="n">RDF</span><span class="o">.</span><span class="n">type</span><span class="p">:</span>
-                <span class="n">add_node</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">o</span><span class="p">)})</span>
-
-        <span class="c1"># Identify and remove nodes without any edge</span>
-        <span class="c1"># cell cluster type generate a node independent of the whole graph. this fixes it</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nx_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">())</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-            <span class="n">nodes_to_remove</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="n">node</span> <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">degree</span> <span class="ow">in</span> <span class="nb">dict</span><span class="p">(</span><span class="n">nx_graph</span><span class="o">.</span><span class="n">degree</span><span class="p">())</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">degree</span> <span class="o">==</span> <span class="mi">0</span>
-            <span class="p">]</span>
-            <span class="n">nx_graph</span><span class="o">.</span><span class="n">remove_nodes_from</span><span class="p">(</span><span class="n">nodes_to_remove</span><span class="p">)</span>
-
-        <span class="c1"># Apply transitive reduction to remove redundancy</span>
-        <span class="n">transitive_reduction_graph</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">transitive_reduction</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">)</span>
-        <span class="n">transitive_reduction_graph</span><span class="o">.</span><span class="n">add_nodes_from</span><span class="p">(</span><span class="n">nx_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-        <span class="n">transitive_reduction_graph</span><span class="o">.</span><span class="n">add_edges_from</span><span class="p">(</span>
-            <span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">nx_graph</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">])</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">transitive_reduction_graph</span><span class="o">.</span><span class="n">edges</span>
+        <span class="n">nx_graph</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_networkx</span><span class="p">(</span>
+            <span class="n">predicate</span><span class="o">=</span><span class="n">predicate</span><span class="p">,</span>
+            <span class="n">start_node</span><span class="o">=</span><span class="n">start_node</span><span class="p">,</span>
+            <span class="n">node_selector</span><span class="o">=</span><span class="n">node_selector</span><span class="p">,</span>
+            <span class="n">file_path</span><span class="o">=</span><span class="n">file_path</span><span class="p">,</span>
+            <span class="n">bottom_up</span><span class="o">=</span><span class="n">bottom_up</span><span class="p">,</span>
+            <span class="n">include_metadata</span><span class="o">=</span><span class="n">include_metadata</span><span class="p">,</span>
+            <span class="n">exclude_predicates</span><span class="o">=</span><span class="n">exclude_predicates</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">interactive</span><span class="p">:</span>
+            <span class="n">output_path</span> <span class="o">=</span> <span class="n">output_path</span> <span class="ow">or</span> <span class="s2">&quot;graph.html&quot;</span>
+            <span class="n">in_notebook</span> <span class="o">=</span> <span class="n">show</span> <span class="ow">and</span> <span class="n">_in_notebook</span><span class="p">()</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">draw_interactive</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="n">output_path</span><span class="p">,</span> <span class="n">notebook</span><span class="o">=</span><span class="n">in_notebook</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">in_notebook</span><span class="p">:</span>
+                <span class="kn">from</span> <span class="nn">IPython.display</span> <span class="kn">import</span> <span class="n">display</span>
 
-        <span class="n">node_colors</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="c1"># Get node colors based on node types</span>
-        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">transitive_reduction_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
-            <span class="n">node_colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                <span class="n">colour_mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">transitive_reduction_graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">node</span><span class="p">][</span><span class="s2">&quot;type&quot;</span><span class="p">],</span> <span class="s2">&quot;red&quot;</span><span class="p">)</span>
-            <span class="p">)</span>
+                <span class="n">display</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">output_path</span>
 
-        <span class="n">pos</span> <span class="o">=</span> <span class="n">find_and_rotate_center_layout</span><span class="p">(</span><span class="n">transitive_reduction_graph</span><span class="p">)</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+        <span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
 
-        <span class="c1"># Plot the graph as a hierarchical tree</span>
-        <span class="n">node_labels</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">get_node_attributes</span><span class="p">(</span><span class="n">transitive_reduction_graph</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">)</span>
-        <span class="n">node_labels</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">node</span><span class="p">:</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">textwrap</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span> <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">node_labels</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-        <span class="p">}</span>
-        <span class="n">nx</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span>
-            <span class="n">transitive_reduction_graph</span><span class="p">,</span>
-            <span class="n">pos</span><span class="p">,</span>
-            <span class="n">with_labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">labels</span><span class="o">=</span><span class="n">node_labels</span><span class="p">,</span>
-            <span class="n">node_size</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-            <span class="n">node_color</span><span class="o">=</span><span class="n">node_colors</span><span class="p">,</span>
-            <span class="n">font_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-            <span class="n">font_weight</span><span class="o">=</span><span class="s2">&quot;bold&quot;</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="c1"># Draw edge labels on the graph</span>
-        <span class="n">edge_labels</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">get_edge_attributes</span><span class="p">(</span><span class="n">transitive_reduction_graph</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">)</span>
-        <span class="n">edge_labels</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">edge</span><span class="p">:</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">textwrap</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span> <span class="k">for</span> <span class="n">edge</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">edge_labels</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-        <span class="p">}</span>
-        <span class="c1"># edge_labels_formatted = {edge: label for edge, label in edge_labels.items()}</span>
-        <span class="n">nx</span><span class="o">.</span><span class="n">draw_networkx_edge_labels</span><span class="p">(</span>
-            <span class="n">transitive_reduction_graph</span><span class="p">,</span>
-            <span class="n">pos</span><span class="p">,</span>
-            <span class="n">edge_labels</span><span class="o">=</span><span class="n">edge_labels</span><span class="p">,</span>
-            <span class="n">font_size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
-            <span class="n">font_color</span><span class="o">=</span><span class="s2">&quot;red&quot;</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></div>
+        <span class="n">fig</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">draw_static</span><span class="p">(</span><span class="n">nx_graph</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="n">layout</span><span class="p">,</span> <span class="n">rankdir</span><span class="o">=</span><span class="n">rankdir</span><span class="p">,</span> <span class="n">file_path</span><span class="o">=</span><span class="n">output_path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">show</span><span class="p">:</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">fig</span></div>
 
 
     <span class="k">def</span> <span class="nf">add_label_to_terms</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">graph_</span><span class="p">:</span> <span class="n">Graph</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
@@ -776,6 +810,15 @@
     <span class="n">RDF_XML</span> <span class="o">=</span> <span class="s2">&quot;xml&quot;</span>
     <span class="n">TURTLE</span> <span class="o">=</span> <span class="s2">&quot;ttl&quot;</span>
     <span class="n">NTRIPLES</span> <span class="o">=</span> <span class="s2">&quot;nt&quot;</span>
+
+
+<span class="k">def</span> <span class="nf">_in_notebook</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span> <span class="nn">IPython</span> <span class="kn">import</span> <span class="n">get_ipython</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">shell</span> <span class="o">=</span> <span class="n">get_ipython</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">shell</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">shell</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;ZMQInteractiveShell&quot;</span>
 </pre></div>
 
            </div>

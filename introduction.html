@@ -49,6 +49,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#using-anndataenricher-and-anndataanalyzer-individually">Using AnndataEnricher and AnndataAnalyzer Individually</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#using-anndataenrichmentanalyzer-wrapper">Using AnndataEnrichmentAnalyzer Wrapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#visualising-the-graph">Visualising the Graph</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#id1">Snippets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#roadmap">Roadmap</a></li>
 </ul>
@@ -127,6 +128,28 @@
 <span class="n">gg</span><span class="o">.</span><span class="n">save_rdf_graph</span><span class="p">(</span><span class="n">file_name</span><span class="o">=</span><span class="s2">&quot;kidney_new&quot;</span><span class="p">,</span> <span class="n">_format</span><span class="o">=</span><span class="s2">&quot;ttl&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
+</section>
+<section id="visualising-the-graph">
+<h2>Visualising the Graph<a class="headerlink" href="#visualising-the-graph" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">visualize_rdf_graph</span></code> starts from one or more nodes and follows the chosen relations towards
+parents (<code class="docutils literal notranslate"><span class="pre">bottom_up=True</span></code>) or children (<code class="docutils literal notranslate"><span class="pre">bottom_up=False</span></code>). It draws a static matplotlib figure,
+or an interactive HTML page with <code class="docutils literal notranslate"><span class="pre">interactive=True</span></code> (needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">pandasaurus_cxg[viz]</span></code>).
+Without pygraphviz (<code class="docutils literal notranslate"><span class="pre">pandasaurus_cxg[layout]</span></code>) a built-in layered layout is used.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">traversal</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;node_selector&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;property&quot;</span><span class="p">:</span> <span class="s2">&quot;label&quot;</span><span class="p">,</span> <span class="s2">&quot;value&quot;</span><span class="p">:</span> <span class="s2">&quot;B cell&quot;</span><span class="p">},</span>  <span class="c1"># or &quot;start_node&quot;: [&quot;&lt;IRI&gt;&quot;]</span>
+    <span class="s2">&quot;predicate&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;obo:RO_0015003&quot;</span><span class="p">,</span> <span class="s2">&quot;obo:RO_0002473&quot;</span><span class="p">],</span>  <span class="c1"># None follows all relations</span>
+    <span class="s2">&quot;bottom_up&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s2">&quot;include_metadata&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># True adds tissue/disease/... edges with % of cells</span>
+<span class="p">}</span>
+<span class="n">gg</span><span class="o">.</span><span class="n">visualize_rdf_graph</span><span class="p">(</span><span class="o">**</span><span class="n">traversal</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="s2">&quot;traversal.png&quot;</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">gg</span><span class="o">.</span><span class="n">visualize_rdf_graph</span><span class="p">(</span><span class="o">**</span><span class="n">traversal</span><span class="p">,</span> <span class="n">interactive</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="s2">&quot;traversal.html&quot;</span><span class="p">,</span> <span class="n">show</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1"># networkx graph for other tools, e.g. Cytoscape or Gephi via GraphML</span>
+<span class="kn">import</span> <span class="nn">networkx</span> <span class="k">as</span> <span class="nn">nx</span>
+<span class="n">nx</span><span class="o">.</span><span class="n">write_graphml</span><span class="p">(</span><span class="n">gg</span><span class="o">.</span><span class="n">to_networkx</span><span class="p">(</span><span class="n">include_metadata</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="s2">&quot;graph.graphml&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>See <a class="reference internal" href="pandasaurus_cxg/graph_generator/graph_visualisation.html"><span class="doc">Graph Visualisation</span></a> for the underlying functions.</p>
 <p>More examples and detailed explanation can be found in jupyter notebook given in <a class="reference external" href="#snippets">Snippets</a>.</p>
 </section>
 <section id="id1">

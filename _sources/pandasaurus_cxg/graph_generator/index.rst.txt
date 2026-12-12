@@ -7,3 +7,4 @@ Graph Generator
 
    graph_generator
    graph_generator_utils
+   graph_visualisation
