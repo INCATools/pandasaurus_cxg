@@ -149,7 +149,7 @@ def _extract_edges(graph: Graph) -> List[Tuple[URIRef, URIRef, URIRef, Dict[str,
                 if isinstance(on_property, URIRef) and isinstance(filler, URIRef):
                     edges.append((s, on_property, filler, {}))
             continue
-        if isinstance(o, URIRef):
+        if isinstance(o, URIRef) and o != s:  # drop self-links such as x owl:sameAs x
             edges.append((s, p, o, {}))
 
     for axiom in graph.subjects(RDF.type, OWL.Axiom):

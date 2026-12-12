@@ -81,6 +81,7 @@ def graph():
     # sameAs pair forms a cycle
     g.add((child_a, OWL.sameAs, child_b))
     g.add((child_b, OWL.sameAs, child_a))
+    g.add((child_a, OWL.sameAs, child_a))  # self-link, as generate_rdf_graph can produce
     for term, label in [(cl_parent, "B cell"), (cl_child, "naive B cell"), (uberon, "blood")]:
         g.add((term, RDF.type, OWL.Class))
         g.add((term, RDFS.label, Literal(label)))
@@ -246,3 +247,8 @@ def test_draw_interactive_without_pyvis(graph, monkeypatch):
     monkeypatch.setattr(builtins, "__import__", fake_import)
     with pytest.raises(ImportError, match="pyvis"):
         draw_interactive(rdf_to_networkx(graph), output_path="unused.html")
+
+
+def test_self_links_dropped(graph):
+    nx_graph = rdf_to_networkx(graph)
+    assert nx.number_of_selfloops(nx_graph) == 0
