@@ -116,6 +116,20 @@ More examples and detailed explanation can be found in jupyter notebook given in
 
 https://github.com/INCATools/pandasaurus_cxg/blob/main/walkthrough.ipynb
 
+## Running the tests
+
+```shell
+poetry install --with dev
+poetry run pytest test
+```
+
+The tests don't need network access. The enrichment tests replay recorded Ubergraph responses from `test/data/sparql_cassette.json`, so their expected values don't change when the ontologies do. The `PANDASAURUS_SPARQL` environment variable switches modes:
+
+- `PANDASAURUS_SPARQL=live`: query Ubergraph instead. This is how CI's weekly run checks for ontology changes.
+- `PANDASAURUS_SPARQL=record`: query Ubergraph and rewrite the cassette. Run the whole suite in this mode, then update any expected values that changed. Re-record when the tests start making new queries, for example after a pandasaurus upgrade; the error message for a query that isn't in the cassette says so.
+
+The test datasets in `test/data` are slimmed copies of CELLxGENE datasets, built by `test/data/build_fixtures.py`.
+
 ## Library Documentation
 
 https://incatools.github.io/pandasaurus_cxg/
