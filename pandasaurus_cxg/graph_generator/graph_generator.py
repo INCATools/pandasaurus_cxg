@@ -485,9 +485,9 @@ class GraphGenerator:
         ``nx.write_graphml`` for Cytoscape or Gephi).
 
         Args:
-            predicate: Only keep edges with this predicate (or any of a list of predicates): a
-                full IRI, a CURIE such as
-                ``obo:RO_0015003`` or a local name in the graph's ``ns`` namespace.
+            predicate: Only keep edges with this predicate, or any of a list of predicates:
+                a full IRI, a CURIE such as ``obo:RO_0015003`` or a local name in the graph's
+                ``ns`` namespace.
             start_node: IRIs to start a traversal from. Defaults to the whole graph.
             node_selector: Select start nodes by property instead of IRI, e.g.
                 ``{'property': 'label', 'value': 'B cell'}`` or
@@ -573,8 +573,8 @@ class GraphGenerator:
             exclude_predicates: Predicates to hide, e.g. ``["dcterms:source"]``.
 
         Returns:
-            The matplotlib figure for static plots. For interactive plots, the path of the HTML
-            file.
+            For static plots, the matplotlib figure when ``show=False`` (``None`` once shown, so
+            Jupyter does not display it twice). For interactive plots, the path of the HTML file.
 
         Raises:
             ValueError: If the 'predicate' does not exist in the graph or if none of the 'start_node'
@@ -609,6 +609,7 @@ class GraphGenerator:
         fig, _ = draw_static(nx_graph, layout=layout, rankdir=rankdir, file_path=output_path)
         if show:
             plt.show()
+            return None
         return fig
 
     def add_label_to_terms(self, graph_: Graph = None):

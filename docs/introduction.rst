@@ -58,6 +58,31 @@ The AnndataEnrichmentAnalyzer class wraps the functionality of both AnndataEnric
     gg.enrich_rdf_graph()
     gg.save_rdf_graph(file_name="kidney_new", _format="ttl")
 
+Visualising the Graph
+======================
+
+``visualize_rdf_graph`` starts from one or more nodes and follows the chosen relations towards
+parents (``bottom_up=True``) or children (``bottom_up=False``). It draws a static matplotlib figure,
+or an interactive HTML page with ``interactive=True`` (needs ``pip install pandasaurus_cxg[viz]``).
+Without pygraphviz (``pandasaurus_cxg[layout]``) a built-in layered layout is used.
+
+.. code:: python
+
+    traversal = {
+        "node_selector": {"property": "label", "value": "B cell"},  # or "start_node": ["<IRI>"]
+        "predicate": ["obo:RO_0015003", "obo:RO_0002473"],  # None follows all relations
+        "bottom_up": True,
+        "include_metadata": False,  # True adds tissue/disease/... edges with % of cells
+    }
+    gg.visualize_rdf_graph(**traversal, output_path="traversal.png", show=False)
+    gg.visualize_rdf_graph(**traversal, interactive=True, output_path="traversal.html", show=False)
+
+    # networkx graph for other tools, e.g. Cytoscape or Gephi via GraphML
+    import networkx as nx
+    nx.write_graphml(gg.to_networkx(include_metadata=False), "graph.graphml")
+
+See :doc:`pandasaurus_cxg/graph_generator/graph_visualisation` for the underlying functions.
+
 More examples and detailed explanation can be found in jupyter notebook given in `Snippets <#snippets>`_.
 
 Snippets

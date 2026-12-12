@@ -76,17 +76,35 @@ gg.save_rdf_graph(file_name="kidney_new", _format="ttl")
 ```
 ### Visualising the graph
 
+`visualize_rdf_graph` starts from one or more nodes and follows relations up (`bottom_up=True`, towards
+parents) or down (`bottom_up=False`, towards children). Nodes are coloured by category (cell cluster,
+CL cell type, tissue, disease, ...), clusters are sized by cell count and metadata edges show the
+percentage of cells.
+
 ```python
-# Static figure: nodes coloured by category (cell cluster, CL cell type, tissue, disease, ...),
-# clusters sized by cell count, metadata edges labelled with the percentage of cells.
-gg.visualize_rdf_graph(start_node=["http://example.org/<cluster-uuid>"], output_path="cluster.png")
-gg.visualize_rdf_graph(predicate="obo:RO_0015003", rankdir="RL")  # cluster hierarchy, parents on the left
+traversal = {
+    # start node: match a label or annotation; cluster IRIs change each time the graph is generated
+    "node_selector": {"property": "label", "value": "B cell"},  # or "start_node": ["<IRI>", ...]
+    # relations to follow: None for all, or one/several as IRI, CURIE or local name
+    "predicate": ["obo:RO_0015003", "obo:RO_0002473"],  # subcluster of + composed primarily of
+    "bottom_up": True,
+    "include_metadata": False,  # True adds tissue/disease/... edges with % of cells
+}
+gg.visualize_rdf_graph(**traversal, output_path="traversal.png", show=False)  # static figure
+gg.visualize_rdf_graph(**traversal, interactive=True, output_path="traversal.html", show=False)  # needs `viz`
 
-# Interactive HTML (needs the `viz` extra): hover for IRIs and annotations, drag and zoom.
-# Shown inline in Jupyter and written to graph.html.
-gg.visualize_rdf_graph(node_selector={"property": "label", "value": "B cell"}, bottom_up=False, interactive=True)
+# whole cluster hierarchy, parents on the left (suits wide, shallow trees)
+gg.visualize_rdf_graph(predicate="obo:RO_0015003", rankdir="RL")
+```
 
-# Or work with the networkx graph directly, e.g. to export it to Cytoscape or Gephi
+The interactive page is self-contained: hover a node for its IRI and annotations, drag and zoom to
+explore. In Jupyter it is also shown inline. Other options: `exclude_predicates` (e.g.
+`["dcterms:source"]`), `layout` (`"auto"`, `"dot"`, `"layered"`, `"spring"`), `rankdir` (`"BT"`,
+`"TB"`, `"LR"`, `"RL"`) and `file_path` to read a saved TTL file instead of the generated graph.
+
+To use another tool, get the networkx graph and export it, e.g. to GraphML for Cytoscape or Gephi:
+
+```python
 import networkx as nx
 G = gg.to_networkx(exclude_predicates=["dcterms:source"], include_metadata=False)
 nx.write_graphml(G, "graph.graphml")

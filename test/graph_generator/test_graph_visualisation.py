@@ -1,6 +1,7 @@
 import builtins
 
 import matplotlib
+import matplotlib.figure
 import networkx as nx
 import pytest
 from rdflib import DCTERMS, OWL, RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
@@ -257,3 +258,73 @@ def test_self_links_dropped(graph):
 def test_predicate_list(graph):
     nx_graph = rdf_to_networkx(graph, predicate=["obo:RO_0015003", str(CONSISTS)])
     assert {k for _, _, k in nx_graph.edges(keys=True)} == {SUBCLUSTER_OF["iri"], str(CONSISTS)}
+
+
+# --- GraphGenerator.to_networkx / visualize_rdf_graph ------------------------------------------
+
+
+@pytest.fixture
+def generator(graph):
+    from pandasaurus_cxg.graph_generator.graph_generator import GraphGenerator
+
+    gg = GraphGenerator.__new__(GraphGenerator)  # skip the AnnData pipeline
+    gg.ns = NS
+    gg.graph = graph
+    return gg
+
+
+def test_generator_to_networkx_node_selector(generator):
+    nx_graph = generator.to_networkx(
+        node_selector={"property": "label", "value": "B naive IFN"}, include_metadata=False
+    )
+    assert {str(grandchild), str(child_a), str(parent), str(cl_child)} <= set(nx_graph.nodes)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"predicate": "nonexistent"},
+        {"start_node": ["http://example.org/missing"]},
+        {"node_selector": {"property": "label"}},
+        {"node_selector": {"property": "label", "value": "no such label"}},
+    ],
+)
+def test_generator_to_networkx_errors(generator, kwargs):
+    with pytest.raises(ValueError):
+        generator.to_networkx(**kwargs)
+
+
+def test_generator_to_networkx_file_path(generator, graph, tmp_path):
+    ttl = tmp_path / "graph.ttl"
+    graph.serialize(ttl, format="ttl")
+    generator.graph = Graph()
+    nx_graph = generator.to_networkx(file_path=str(ttl), predicate="obo:RO_0015003")
+    assert nx_graph.number_of_edges() == 3
+
+
+def test_generator_visualize_static(generator, tmp_path, monkeypatch):
+    output = tmp_path / "graph.png"
+    fig = generator.visualize_rdf_graph(
+        start_node=[str(grandchild)], layout="layered", output_path=str(output), show=False
+    )
+    assert isinstance(fig, matplotlib.figure.Figure)
+    assert output.exists()
+    matplotlib.pyplot.close(fig)
+
+    # once shown, nothing is returned so Jupyter does not display the figure twice
+    monkeypatch.setattr(matplotlib.pyplot, "show", lambda: None)
+    assert generator.visualize_rdf_graph(predicate="obo:RO_0015003", layout="layered") is None
+    matplotlib.pyplot.close("all")
+
+
+def test_generator_visualize_interactive(generator, tmp_path):
+    pytest.importorskip("pyvis")
+    output = tmp_path / "graph.html"
+    result = generator.visualize_rdf_graph(
+        predicate=["obo:RO_0015003", str(CONSISTS)],
+        interactive=True,
+        output_path=str(output),
+        show=False,
+    )
+    assert result == str(output)
+    assert "B naive IFN" in output.read_text()
