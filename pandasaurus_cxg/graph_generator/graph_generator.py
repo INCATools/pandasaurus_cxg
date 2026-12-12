@@ -465,7 +465,7 @@ class GraphGenerator:
 
     def to_networkx(
         self,
-        predicate: Optional[str] = None,
+        predicate: Optional[Union[str, List[str]]] = None,
         start_node: Optional[List[str]] = None,
         node_selector: Optional[Dict[str, str]] = None,
         file_path: Optional[str] = None,
@@ -485,7 +485,8 @@ class GraphGenerator:
         ``nx.write_graphml`` for Cytoscape or Gephi).
 
         Args:
-            predicate: Only keep edges with this predicate: a full IRI, a CURIE such as
+            predicate: Only keep edges with this predicate (or any of a list of predicates): a
+                full IRI, a CURIE such as
                 ``obo:RO_0015003`` or a local name in the graph's ``ns`` namespace.
             start_node: IRIs to start a traversal from. Defaults to the whole graph.
             node_selector: Select start nodes by property instead of IRI, e.g.
@@ -517,7 +518,7 @@ class GraphGenerator:
 
     def visualize_rdf_graph(
         self,
-        predicate: Optional[str] = None,
+        predicate: Optional[Union[str, List[str]]] = None,
         start_node: Optional[List[str]] = None,
         node_selector: Optional[Dict[str, str]] = None,
         file_path: Optional[str] = None,
@@ -538,7 +539,7 @@ class GraphGenerator:
         show the percentage of cells.
 
         Args:
-            predicate: The predicate to visualize: a full IRI, a CURIE such as
+            predicate: The predicate (or list of predicates) to follow: a full IRI, a CURIE such as
                 ``obo:RO_0015003`` or a local name in the graph's ``ns`` namespace.
                 Defaults to all predicates.
             start_node: A list of starting node URIs. If provided, only nodes reachable from

@@ -238,7 +238,7 @@ def _reduce_hierarchy(nx_graph: nx.MultiDiGraph):
 
 def rdf_to_networkx(
     graph: Graph,
-    predicate: Optional[str] = None,
+    predicate: Optional[Union[str, List[str]]] = None,
     start_node: Optional[List[str]] = None,
     bottom_up: bool = True,
     exclude_predicates: Optional[List[str]] = None,
@@ -250,7 +250,8 @@ def rdf_to_networkx(
 
     Args:
         graph: The rdflib graph.
-        predicate: Only keep edges with this predicate (full IRI, CURIE or ``ns`` local name).
+        predicate: Only keep edges with this predicate, or with any of a list of predicates
+            (full IRI, CURIE or ``ns`` local name).
         start_node: IRIs to start a traversal from. Only edges reachable from these nodes are
             kept. Without it the whole graph is converted.
         bottom_up: Follow edges from subject to object (towards parents) when True, or from
@@ -266,14 +267,15 @@ def rdf_to_networkx(
         predicate IRI and have ``predicate``, ``label``, ``directed`` and, for metadata edges,
         ``percentage``.
     """
-    predicate_uri = resolve_predicate(graph, predicate)
+    predicates = [predicate] if isinstance(predicate, str) else list(predicate or [])
+    predicate_uris = {resolve_predicate(graph, p) for p in predicates}
     excluded = {resolve_predicate(graph, p) for p in exclude_predicates or []}
 
     edges = _extract_edges(graph)
     if not include_metadata:
         edges = [e for e in edges if not e[3].get("metadata")]
-    if predicate_uri is not None:
-        edges = [e for e in edges if e[1] == predicate_uri]
+    if predicate_uris:
+        edges = [e for e in edges if e[1] in predicate_uris]
     if excluded:
         edges = [e for e in edges if e[1] not in excluded]
     start_uris = [URIRef(n) for n in start_node] if start_node else []

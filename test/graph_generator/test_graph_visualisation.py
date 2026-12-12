@@ -252,3 +252,8 @@ def test_draw_interactive_without_pyvis(graph, monkeypatch):
 def test_self_links_dropped(graph):
     nx_graph = rdf_to_networkx(graph)
     assert nx.number_of_selfloops(nx_graph) == 0
+
+
+def test_predicate_list(graph):
+    nx_graph = rdf_to_networkx(graph, predicate=["obo:RO_0015003", str(CONSISTS)])
+    assert {k for _, _, k in nx_graph.edges(keys=True)} == {SUBCLUSTER_OF["iri"], str(CONSISTS)}
