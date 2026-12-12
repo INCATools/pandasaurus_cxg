@@ -6,6 +6,16 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      sparql:
+        description: "replay: answer Ubergraph queries from test/data/sparql_cassette.json; live: query Ubergraph"
+        type: choice
+        options: [replay, live]
+        default: replay
+  # weekly run against live Ubergraph: fails when ontology changes affect the
+  # tests, meaning the cassette needs re-recording (PANDASAURUS_SPARQL=record)
+  schedule:
+    - cron: "0 6 * * 1"
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -47,5 +57,6 @@ jobs:
           poetry install --with dev
 
       - name: Run tests
-        # the enrichment tests query live ontology services, so they need network access
+        env:
+          PANDASAURUS_SPARQL: ${{ github.event_name == 'schedule' && 'live' || inputs.sparql || 'replay' }}
         run: poetry run pytest --cov=pandasaurus_cxg --cov-report=term-missing test

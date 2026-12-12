@@ -6,6 +6,8 @@ import h5py
 import pytest
 from anndata.experimental import write_elem
 
+from .sparql_cassette import SparqlCassette, get_mode
+
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 # author cell type columns of human_kidney.h5ad, in priority order
@@ -39,3 +41,18 @@ def modified_human_kidney():
         with h5py.File(target, "r+") as f:
             write_elem(f["uns"], "obs_meta", json.dumps(obs_meta))
     yield target
+
+
+@pytest.fixture(scope="session", autouse=True)
+def sparql_cassette():
+    """
+    Answer pandasaurus' Ubergraph queries from test/data/sparql_cassette.json.
+
+    Set PANDASAURUS_SPARQL=record to refresh the cassette, or =live to query
+    Ubergraph directly. See test/sparql_cassette.py.
+    """
+    cassette = SparqlCassette(get_mode())
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        cassette.install(monkeypatch)
+        yield cassette
+    cassette.save()
