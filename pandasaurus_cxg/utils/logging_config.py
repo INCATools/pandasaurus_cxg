@@ -8,9 +8,17 @@ class NoErrorFilter(logging.Filter):
 
 
 def configure_logger():
+    """Return the package logger, adding its console handlers only once.
+
+    Safe to call repeatedly: later calls return the same logger without adding
+    more handlers, so log messages are not duplicated.
+    """
     logger = logging.getLogger(__name__)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+
+    if getattr(logger, "_pandasaurus_configured", False):
+        return logger
 
     # Create a console handler and set the level to INFO
     info = logging.StreamHandler()
@@ -27,5 +35,6 @@ def configure_logger():
     # Add the console handler to the logger
     logger.addHandler(info)
     logger.addHandler(error)
+    logger._pandasaurus_configured = True
 
     return logger
