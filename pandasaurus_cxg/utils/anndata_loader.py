@@ -29,7 +29,10 @@ class AnndataLoader:
 
     @staticmethod
     def load_from_url(
-        url: str, block_size: Optional[int] = None, preflight: bool = True
+        url: str,
+        block_size: Optional[int] = None,
+        preflight: bool = True,
+        max_cache_bytes: Optional[int] = None,
     ) -> anndata.AnnData:
         """Load the obs and uns of a remote h5ad over HTTP range requests.
 
@@ -44,6 +47,9 @@ class AnndataLoader:
             preflight: Check range support with a HEAD request before reading. Pass False for
                 hosts that refuse HEAD requests (such as presigned URLs); a host that ignores
                 range requests is still refused, at the first range request.
+            max_cache_bytes: Most bytes of fetched blocks kept during the read; defaults to
+                1 GiB. If a read needs more, blocks are dropped and fetched again, and a warning
+                is logged. The returned obs and uns are not limited by it.
 
         Returns:
             The loaded anndata object.
@@ -51,7 +57,9 @@ class AnndataLoader:
         Raises:
             RemoteH5adError: If the file cannot be read remotely, or is not an h5ad.
         """
-        return read_remote_h5ad(url, block_size=block_size, preflight=preflight)
+        return read_remote_h5ad(
+            url, block_size=block_size, preflight=preflight, max_cache_bytes=max_cache_bytes
+        )
 
     @staticmethod
     def load_from_file(file_path: str) -> Optional[anndata.AnnData]:
