@@ -49,8 +49,10 @@ LARGE_FILE_BLOCK_SIZE = 2 * 1024 * 1024
 #: Block size for smaller files, where 2 MB blocks overshoot (34% of a 30 MB file vs 4%).
 SMALL_FILE_BLOCK_SIZE = 256 * 1024
 SMALL_FILE_THRESHOLD = 100 * 1000 * 1000
-#: Most bytes of fetched blocks kept per file. Blocks are reused for the whole read and dropped
-#: with it; past this bound the least recently used are dropped first.
+#: Default limit on the bytes of fetched blocks kept per file (``max_cache_bytes``). Blocks are
+#: reused for the whole read and dropped with it. Past the limit, the least recently used are
+#: dropped and fetched again if needed: the read stays correct but gets slower, and
+#: ``read_remote_h5ad`` logs a warning when blocks had to be fetched again.
 MAX_CACHE_BYTES = 1024 * 1024 * 1024
 #: (connect, read) seconds. The read timeout is the longest gap between bytes, not a cap on a
 #: whole request.
@@ -134,6 +136,10 @@ class RangeReader(io.RawIOBase):
     Fetched blocks are cached, and a read that needs several missing blocks in a row fetches
     them in one request. A host that answers a range request with the whole file is refused
     rather than downloaded from.
+
+    The cache holds at most ``max_cache_bytes`` (or ``max_blocks`` blocks). Past that, the
+    least recently used blocks are dropped (``evicted_blocks``) and fetched again if read again
+    (``refetched_bytes``).
     """
 
     def __init__(
@@ -143,16 +149,22 @@ class RangeReader(io.RawIOBase):
         block_size: int = LARGE_FILE_BLOCK_SIZE,
         size: Optional[int] = None,
         max_blocks: Optional[int] = None,
+        max_cache_bytes: Optional[int] = None,
     ):
         super().__init__()
         self.url = url
         self.session = session
         self.block_size = block_size
-        self.max_blocks = max_blocks or max(1, MAX_CACHE_BYTES // block_size)
+        self.max_cache_bytes = max_cache_bytes or MAX_CACHE_BYTES
+        self.max_blocks = max_blocks or max(1, self.max_cache_bytes // block_size)
         self.requests = 0
         self.bytes_fetched = 0
         #: Seconds spent waiting on and receiving range requests, the rest being decoding.
         self.network_seconds = 0.0
+        #: Blocks dropped because the cache was full, and bytes fetched again for such blocks.
+        self.evicted_blocks = 0
+        self.refetched_bytes = 0
+        self._fetched: set = set()
         self._blocks: "OrderedDict[int, bytes]" = OrderedDict()
         self._pos = 0
         self.size = size if size is not None else self._probe_size()
@@ -213,12 +225,22 @@ class RangeReader(io.RawIOBase):
             data = self._get_range(start, stop - 1)
             for i in range(index, run_end + 1):
                 offset = (i - index) * self.block_size
-                self._blocks[i] = data[offset : offset + self.block_size]
+                block = data[offset : offset + self.block_size]
+                if i in self._fetched:
+                    self.refetched_bytes += len(block)
+                self._fetched.add(i)
+                self._blocks[i] = block
             index = run_end + 1
 
     def _evict(self) -> None:
         while len(self._blocks) > self.max_blocks:
             self._blocks.popitem(last=False)
+            self.evicted_blocks += 1
+
+    @property
+    def cache_limit_reached(self) -> bool:
+        """Whether blocks were dropped because the cache was full."""
+        return self.evicted_blocks > 0
 
     def _request(self, first_byte: int, last_byte: int) -> requests.Response:
         try:
@@ -277,6 +299,7 @@ def open_remote(
     block_size: int = LARGE_FILE_BLOCK_SIZE,
     size: Optional[int] = None,
     session: Optional[requests.Session] = None,
+    max_cache_bytes: Optional[int] = None,
 ) -> Iterator[RangeReader]:
     """Open ``url`` as a seekable file that fetches only the byte ranges read from it.
 
@@ -286,7 +309,9 @@ def open_remote(
     own_session = session is None
     session = session or new_session()
     try:
-        yield RangeReader(url, session, block_size=block_size, size=size)
+        yield RangeReader(
+            url, session, block_size=block_size, size=size, max_cache_bytes=max_cache_bytes
+        )
     finally:
         if own_session:
             session.close()
@@ -347,8 +372,29 @@ def _cause(error: BaseException) -> Optional[RemoteH5adError]:
     return None
 
 
+def _log_read(url: str, n_obs: int, remote: RangeReader, seconds: float) -> None:
+    """Log what a read fetched, and warn if the cache limit made it fetch blocks again."""
+    logger.info(
+        f"Read obs and uns of {url} ({n_obs} cells): fetched "
+        f"{remote.bytes_fetched / 1e6:.1f} of {remote.size / 1e6:.1f} MB "
+        f"in {remote.requests} requests ({remote.network_seconds:.1f} s network), {seconds:.1f} s"
+        + (", cache limit reached" if remote.cache_limit_reached else "")
+    )
+    if remote.refetched_bytes:
+        # only when dropped blocks had to be fetched again: dropping alone costs nothing
+        logger.warning(
+            f"Block cache limit ({remote.max_cache_bytes / 2**20:g} MiB) reached while reading "
+            f"{url}: {remote.evicted_blocks} blocks dropped, "
+            f"{remote.refetched_bytes / 1e6:.1f} MB fetched again. The result is correct but "
+            "slower; raise max_cache_bytes to avoid it."
+        )
+
+
 def read_remote_h5ad(
-    url: str, block_size: Optional[int] = None, preflight: bool = True
+    url: str,
+    block_size: Optional[int] = None,
+    preflight: bool = True,
+    max_cache_bytes: Optional[int] = None,
 ) -> anndata.AnnData:
     """Read obs, uns and the var index of a remote h5ad, without its expression matrix.
 
@@ -363,6 +409,9 @@ def read_remote_h5ad(
         preflight: Check range support with a HEAD request first. Pass False for hosts that
             refuse HEAD requests (such as presigned URLs); a host that ignores range requests
             is still refused, at the first range request.
+        max_cache_bytes: Most bytes of fetched blocks kept during the read; defaults to 1 GiB.
+            If a read needs more, blocks are dropped, and a warning is logged if any had to
+            be fetched again. The returned obs and uns are not limited by it.
 
     Returns:
         An in-memory AnnData whose X is an empty sparse matrix of the file's shape.
@@ -376,7 +425,9 @@ def read_remote_h5ad(
         if block_size is None:
             block_size = default_block_size(file_bytes)
         try:
-            with open_remote(url, block_size, size=file_bytes, session=session) as remote:
+            with open_remote(
+                url, block_size, size=file_bytes, session=session, max_cache_bytes=max_cache_bytes
+            ) as remote:
                 with _open_h5(remote, url) as h5:
                     adata = read_h5ad_metadata(h5, url)
         except Exception as e:
@@ -386,10 +437,5 @@ def read_remote_h5ad(
             if cause is not None and cause is not e:
                 raise cause from e
             raise
-    logger.info(
-        f"Read obs and uns of {url} ({adata.n_obs} cells): fetched "
-        f"{remote.bytes_fetched / 1e6:.1f} of {remote.size / 1e6:.1f} MB "
-        f"in {remote.requests} requests ({remote.network_seconds:.1f} s network), "
-        f"{time.time() - started:.1f} s"
-    )
+    _log_read(url, adata.n_obs, remote, time.time() - started)
     return adata
