@@ -1,8 +1,9 @@
 """
 Build the slim AnnData test fixtures from pinned CELLxGENE dataset versions.
 
-Only ``obs``, ``var`` and ``uns`` are read, over HTTP range requests; the expression matrix is
-never downloaded. The fixtures keep what the tests use and drop the rest:
+Only ``obs``, ``uns`` and the ``var`` index are read, over HTTP range requests, with
+``pandasaurus_cxg.utils.remote_h5ad.read_remote_h5ad``; the expression matrix is never
+downloaded. The fixtures keep what the tests use and drop the rest:
 
 - ``obs``: every column with its name and dtype. Categorical and string columns are kept as
   they are (author annotations, ontology terms, metadata). Numeric columns are zeroed, as no
@@ -16,24 +17,21 @@ never downloaded. The fixtures keep what the tests use and drop the rest:
 ``modified_human_kidney.h5ad`` (``human_kidney`` plus ``uns["obs_meta"]``) is created at test
 time by ``test/conftest.py``.
 
-Usage (needs fsspec, aiohttp, certifi and h5py; takes a few minutes):
+Usage (takes a few minutes):
 
     python test/data/build_fixtures.py
 """
 
 import os
-import ssl
 import sys
 
-import aiohttp
 import anndata as ad
-import certifi
-import fsspec
 import h5py
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from anndata.experimental import read_elem
+
+from pandasaurus_cxg.utils.remote_h5ad import read_remote_h5ad
 
 CXG = "https://datasets.cellxgene.cziscience.com"
 FIXTURES = {
@@ -47,31 +45,15 @@ FIXTURES = {
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def _http_filesystem():
-    # aiohttp does not use the macOS keychain, and the client must be created inside the loop
-    ssl_ctx = ssl.create_default_context(cafile=certifi.where())
-
-    async def get_client(**kwargs):
-        return aiohttp.ClientSession(connector=aiohttp.TCPConnector(ssl=ssl_ctx), **kwargs)
-
-    return fsspec.filesystem("http", get_client=get_client)
-
-
-def read_remote(url: str):
-    """Read obs, var and uns of a remote h5ad. ``blockcache`` keeps h5py's scattered reads cheap."""
-    with _http_filesystem().open(url, "rb", block_size=2**21, cache_type="blockcache") as remote:
-        with h5py.File(remote, "r") as f:
-            return read_elem(f["obs"]), read_elem(f["var"]), read_elem(f["uns"])
-
-
-def slim(obs: pd.DataFrame, var: pd.DataFrame, uns: dict) -> ad.AnnData:
+def slim(remote: ad.AnnData) -> ad.AnnData:
+    obs, uns = remote.obs.copy(), remote.uns
     obs = obs.drop(columns=["observation_joinid"], errors="ignore")
     for column in obs.columns:
         dtype = obs[column].dtype
         if pd.api.types.is_numeric_dtype(dtype) and not pd.api.types.is_bool_dtype(dtype):
             obs[column] = np.zeros(len(obs), dtype=dtype)
     obs.index = pd.Index([str(i) for i in range(len(obs))], name=obs.index.name)
-    var = pd.DataFrame(index=var.index)
+    var = pd.DataFrame(index=remote.var.index)
     return ad.AnnData(
         X=sp.csr_matrix((len(obs), len(var)), dtype=np.float32), obs=obs, var=var, uns=uns
     )
@@ -105,7 +87,7 @@ def write_compact(adata: ad.AnnData, path: str):
 
 def main(names):
     for name in names or FIXTURES:
-        adata = slim(*read_remote(FIXTURES[name]))
+        adata = slim(read_remote_h5ad(FIXTURES[name]))
         path = os.path.join(HERE, name)
         write_compact(adata, path)
         print(

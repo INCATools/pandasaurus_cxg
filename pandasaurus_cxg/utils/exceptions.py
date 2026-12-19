@@ -55,3 +55,7 @@ class SubclassWarning(Exception):
             f"{joined_relations}."
         )
         super().__init__(self.message)
+
+
+class RemoteH5adError(Exception):
+    """A remote h5ad could not be read over HTTP range requests, or is not an h5ad."""
