@@ -48,8 +48,8 @@ class AnndataLoader:
                 hosts that refuse HEAD requests (such as presigned URLs); a host that ignores
                 range requests is still refused, at the first range request.
             max_cache_bytes: Most bytes of fetched blocks kept during the read; defaults to
-                1 GiB. If a read needs more, blocks are dropped and fetched again, and a warning
-                is logged. The returned obs and uns are not limited by it.
+                1 GiB. If a read needs more, blocks are dropped, and a warning is logged if any
+                had to be fetched again. The returned obs and uns are not limited by it.
 
         Returns:
             The loaded anndata object.

@@ -190,6 +190,26 @@ def test_reaching_the_cache_limit_warns_and_still_reads_correctly(base_url, remo
     assert infos[-1].endswith(", cache limit reached")
 
 
+def test_the_warning_needs_blocks_fetched_again(base_url, remote_log):
+    url = f"{base_url}/immune_example.h5ad"
+    block = 64 * 1024
+    with remote_h5ad.open_remote(url, block_size=block, max_cache_bytes=4 * block) as reader:
+        for offset in range(0, 8 * block, block):  # blocks dropped, none needed again
+            reader.seek(offset)
+            reader.read(block)
+        remote_h5ad._log_read(url, 1, reader, 0.1)
+        reader.seek(0)  # block 0 was dropped: fetched again
+        reader.read(10)
+        remote_h5ad._log_read(url, 1, reader, 0.1)
+
+    first, second = (r for r in remote_log.records if r.levelno == logging.INFO)
+    assert first.getMessage().endswith(", cache limit reached")
+    assert second.getMessage().endswith(", cache limit reached")
+    warnings = [r.getMessage() for r in remote_log.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1  # only after block 0 was fetched again
+    assert f"{block / 1e6:.1f} MB fetched again" in warnings[0]
+
+
 def test_a_read_within_the_cache_limit_does_not_warn(base_url, remote_log):
     AnndataLoader.load_from_url(f"{base_url}/immune_example.h5ad", block_size=64 * 1024)
 

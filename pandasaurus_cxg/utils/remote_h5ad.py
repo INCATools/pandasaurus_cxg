@@ -52,7 +52,7 @@ SMALL_FILE_THRESHOLD = 100 * 1000 * 1000
 #: Default limit on the bytes of fetched blocks kept per file (``max_cache_bytes``). Blocks are
 #: reused for the whole read and dropped with it. Past the limit, the least recently used are
 #: dropped and fetched again if needed: the read stays correct but gets slower, and
-#: ``read_remote_h5ad`` logs a warning.
+#: ``read_remote_h5ad`` logs a warning when blocks had to be fetched again.
 MAX_CACHE_BYTES = 1024 * 1024 * 1024
 #: (connect, read) seconds. The read timeout is the longest gap between bytes, not a cap on a
 #: whole request.
@@ -372,6 +372,24 @@ def _cause(error: BaseException) -> Optional[RemoteH5adError]:
     return None
 
 
+def _log_read(url: str, n_obs: int, remote: RangeReader, seconds: float) -> None:
+    """Log what a read fetched, and warn if the cache limit made it fetch blocks again."""
+    logger.info(
+        f"Read obs and uns of {url} ({n_obs} cells): fetched "
+        f"{remote.bytes_fetched / 1e6:.1f} of {remote.size / 1e6:.1f} MB "
+        f"in {remote.requests} requests ({remote.network_seconds:.1f} s network), {seconds:.1f} s"
+        + (", cache limit reached" if remote.cache_limit_reached else "")
+    )
+    if remote.refetched_bytes:
+        # only when dropped blocks had to be fetched again: dropping alone costs nothing
+        logger.warning(
+            f"Block cache limit ({remote.max_cache_bytes / 2**20:g} MiB) reached while reading "
+            f"{url}: {remote.evicted_blocks} blocks dropped, "
+            f"{remote.refetched_bytes / 1e6:.1f} MB fetched again. The result is correct but "
+            "slower; raise max_cache_bytes to avoid it."
+        )
+
+
 def read_remote_h5ad(
     url: str,
     block_size: Optional[int] = None,
@@ -392,8 +410,8 @@ def read_remote_h5ad(
             refuse HEAD requests (such as presigned URLs); a host that ignores range requests
             is still refused, at the first range request.
         max_cache_bytes: Most bytes of fetched blocks kept during the read; defaults to 1 GiB.
-            If a read needs more, blocks are dropped and fetched again, and a warning is
-            logged. The returned obs and uns are not limited by it.
+            If a read needs more, blocks are dropped, and a warning is logged if any had to
+            be fetched again. The returned obs and uns are not limited by it.
 
     Returns:
         An in-memory AnnData whose X is an empty sparse matrix of the file's shape.
@@ -419,18 +437,5 @@ def read_remote_h5ad(
             if cause is not None and cause is not e:
                 raise cause from e
             raise
-    logger.info(
-        f"Read obs and uns of {url} ({adata.n_obs} cells): fetched "
-        f"{remote.bytes_fetched / 1e6:.1f} of {remote.size / 1e6:.1f} MB "
-        f"in {remote.requests} requests ({remote.network_seconds:.1f} s network), "
-        f"{time.time() - started:.1f} s"
-        + (", cache limit reached" if remote.cache_limit_reached else "")
-    )
-    if remote.cache_limit_reached:
-        logger.warning(
-            f"Block cache limit ({remote.max_cache_bytes / 2**20:g} MiB) reached while reading "
-            f"{url}: {remote.evicted_blocks} blocks dropped, "
-            f"{remote.refetched_bytes / 1e6:.1f} MB fetched again. The result is correct but "
-            "slower; raise max_cache_bytes to avoid it."
-        )
+    _log_read(url, adata.n_obs, remote, time.time() - started)
     return adata

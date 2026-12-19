@@ -102,7 +102,7 @@ aea.co_annotation_report()
   more: 32 MiB blocks were about 7 times slower on CELLxGENE files. Speed depends mostly on
   whether the CDN already holds the file.
 - Fetched blocks are cached in memory, up to 1 GiB per read (`max_cache_bytes=` changes it). A
-  read that needs more still gives the right result, but fetches some blocks again and logs a
+  read that needs more still gives the right result; if it has to fetch blocks again, it logs a
   warning saying so.
 - To load many datasets in parallel, use processes (e.g. `concurrent.futures.ProcessPoolExecutor`).
   Threads work too, but h5py runs one read at a time, so they give little speed-up.
