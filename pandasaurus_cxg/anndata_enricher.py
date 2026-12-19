@@ -87,7 +87,9 @@ class AnndataEnricher:
 
         Args:
 
-            file_path: The path to the file containing the anndata object.
+            file_path: The path to the file containing the anndata object, or the http(s)
+                URL of a remote h5ad. A remote file is read without its expression matrix,
+                over HTTP range requests.
             cell_type_field: The cell type information in the anndata object.
                 Defaults to "cell_type_ontology_term_id".
             context_field: Ontology ID of the context information in the anndata object.
@@ -101,7 +103,7 @@ class AnndataEnricher:
         if ontology_list_for_slims is None:
             ontology_list_for_slims = ["Cell Ontology"]
         return AnndataEnricher(
-            AnndataLoader.load_from_file(file_path),
+            AnndataLoader.load(file_path),
             cell_type_field,
             context_field,
             context_field_label,

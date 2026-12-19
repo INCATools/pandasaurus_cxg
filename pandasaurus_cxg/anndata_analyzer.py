@@ -81,13 +81,15 @@ class AnndataAnalyzer:
         Initializes the AnndataAnalyzer instance with file path.
 
         Args:
-            file_path (str): The path to the AnnData file.
+            file_path (str): The path to the AnnData file, or the http(s) URL of a remote
+                h5ad. A remote file is read without its expression matrix, over HTTP range
+                requests.
             author_cell_type_list (Optional[List[str]]): Names of optional free text cell type fields.
                 If the 'obs_meta' field is missing in 'anndata.uns', this parameter should be set.
                 This is used to define free text cell type fields.
 
         """
-        return AnndataAnalyzer(AnndataLoader.load_from_file(file_path), author_cell_type_list)
+        return AnndataAnalyzer(AnndataLoader.load(file_path), author_cell_type_list)
 
     def co_annotation_report(
         self, disease: Optional[str] = None, enrich: bool = False

@@ -58,6 +58,37 @@ The AnndataEnrichmentAnalyzer class wraps the functionality of both AnndataEnric
     gg.enrich_rdf_graph()
     gg.save_rdf_graph(file_name="kidney_new", _format="ttl")
 
+Loading a Remote File
+=====================
+
+Anywhere a file path is accepted, an http(s) URL of an h5ad file works too. Only ``obs`` and
+``uns`` are read, over HTTP range requests, so the expression matrix is never downloaded: for a
+CELLxGENE dataset that is typically 4–9% of the file.
+
+.. code:: python
+
+    from pandasaurus_cxg.enrichment_analysis import AnndataEnrichmentAnalyzer
+    # KPMP integrated kidney dataset: a 3 GB file, read in about a minute (~260 MB fetched)
+    aea = AnndataEnrichmentAnalyzer(
+        "https://datasets.cellxgene.cziscience.com/4cd166f1-ef51-4137-869d-0a3688bc2bc8.h5ad"
+    )
+    aea.co_annotation_report()
+
+- The host must support range requests (``accept-ranges: bytes``), as CELLxGENE, GCS and S3 do.
+  Otherwise loading fails with ``RemoteH5adError``, and the file has to be downloaded.
+- A CELLxGENE download URL names one dataset *version*, so results stay reproducible; the
+  dataset page's download dialog gives the URL of the current version.
+- The loaded ``AnnData`` has an empty ``X`` and only the gene index in ``var``.
+  ``AnndataLoader.load_from_url(url)`` returns it directly.
+- Transient network errors (connection errors, HTTP 429 and 5xx) are retried, 3 times per request.
+- Data is fetched in blocks of 2 MiB (256 KiB for files under 100 MB);
+  ``AnndataLoader.load_from_url(url, block_size=...)`` (bytes) changes it. Larger blocks don't
+  make fewer requests, because ``obs`` and ``uns`` are scattered through the file, so they only
+  fetch more: 32 MiB blocks were about 7 times slower on CELLxGENE files. Speed depends mostly on
+  whether the CDN already holds the file.
+- To load many datasets in parallel, use processes (e.g. ``concurrent.futures.ProcessPoolExecutor``).
+  Threads work too, but h5py runs one read at a time, so they give little speed-up.
+
 Visualising the Graph
 ======================
 

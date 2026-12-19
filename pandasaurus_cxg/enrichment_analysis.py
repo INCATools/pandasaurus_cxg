@@ -13,12 +13,14 @@ class AnndataEnrichmentAnalyzer:
         Initializes the AnndataEnrichmentAnalyzer, a wrapper for AnndataEnricher and AnndataAnalyzer.
 
         Args:
-            file_path (str): The path to the file containing the anndata object.
+            file_path (str): The path to the file containing the anndata object, or the
+                http(s) URL of a remote h5ad. A remote file is read without its expression
+                matrix, over HTTP range requests.
             author_cell_type_list (Optional[str]): Names of optional free text cell type fields.
                 If the 'obs_meta' field is missing in 'anndata.uns', this parameter should be set.
                 This is used to define free text cell type fields.
         """
-        anndata = AnndataLoader.load_from_file(file_path)
+        anndata = AnndataLoader.load(file_path)
         self.enricher_manager = AnndataEnricher(anndata)
         self.analyzer_manager = AnndataAnalyzer(anndata, author_cell_type_list)
 
