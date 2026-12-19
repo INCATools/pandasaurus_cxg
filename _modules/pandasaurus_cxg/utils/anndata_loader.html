@@ -109,7 +109,10 @@
 <a class="viewcode-back" href="../../../pandasaurus_cxg/utils/anndata_loader.html#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_url">[docs]</a>
     <span class="nd">@staticmethod</span>
     <span class="k">def</span> <span class="nf">load_from_url</span><span class="p">(</span>
-        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">block_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">preflight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">block_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">preflight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+        <span class="n">max_cache_bytes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">anndata</span><span class="o">.</span><span class="n">AnnData</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Load the obs and uns of a remote h5ad over HTTP range requests.</span>
 
@@ -124,6 +127,9 @@
 <span class="sd">            preflight: Check range support with a HEAD request before reading. Pass False for</span>
 <span class="sd">                hosts that refuse HEAD requests (such as presigned URLs); a host that ignores</span>
 <span class="sd">                range requests is still refused, at the first range request.</span>
+<span class="sd">            max_cache_bytes: Most bytes of fetched blocks kept during the read; defaults to</span>
+<span class="sd">                1 GiB. If a read needs more, blocks are dropped, and a warning is logged if any</span>
+<span class="sd">                had to be fetched again. The returned obs and uns are not limited by it.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            The loaded anndata object.</span>
@@ -131,7 +137,9 @@
 <span class="sd">        Raises:</span>
 <span class="sd">            RemoteH5adError: If the file cannot be read remotely, or is not an h5ad.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">read_remote_h5ad</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">block_size</span><span class="o">=</span><span class="n">block_size</span><span class="p">,</span> <span class="n">preflight</span><span class="o">=</span><span class="n">preflight</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">read_remote_h5ad</span><span class="p">(</span>
+            <span class="n">url</span><span class="p">,</span> <span class="n">block_size</span><span class="o">=</span><span class="n">block_size</span><span class="p">,</span> <span class="n">preflight</span><span class="o">=</span><span class="n">preflight</span><span class="p">,</span> <span class="n">max_cache_bytes</span><span class="o">=</span><span class="n">max_cache_bytes</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="AnndataLoader.load_from_file">

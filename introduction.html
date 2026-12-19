@@ -156,6 +156,9 @@ dataset page’s download dialog gives the URL of the current version.</p></li>
 make fewer requests, because <code class="docutils literal notranslate"><span class="pre">obs</span></code> and <code class="docutils literal notranslate"><span class="pre">uns</span></code> are scattered through the file, so they only
 fetch more: 32 MiB blocks were about 7 times slower on CELLxGENE files. Speed depends mostly on
 whether the CDN already holds the file.</p></li>
+<li><p>Fetched blocks are cached in memory, up to 1 GiB per read (<code class="docutils literal notranslate"><span class="pre">max_cache_bytes=</span></code> changes it).
+A read that needs more still gives the right result; if it has to fetch blocks again, it logs
+a warning saying so.</p></li>
 <li><p>To load many datasets in parallel, use processes (e.g. <code class="docutils literal notranslate"><span class="pre">concurrent.futures.ProcessPoolExecutor</span></code>).
 Threads work too, but h5py runs one read at a time, so they give little speed-up.</p></li>
 </ul>
