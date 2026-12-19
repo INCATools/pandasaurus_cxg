@@ -272,8 +272,10 @@ class GraphGenerator:
                     for s, _, _ in self.graph.triples((None, predicate, Literal(iv))):
                         self.graph.add((resource, predicate_object, s))
 
-        # transitive reduction step
-        self.graph = graphgen.apply_transitive_reduction(self.graph, [subcluster.toPython()])
+        # transitive reduction step: only when there are subcluster edges, since with a single
+        # author column there are none, and pandasaurus logs an error for an unused predicate
+        if (None, subcluster, None) in self.graph:
+            self.graph = graphgen.apply_transitive_reduction(self.graph, [subcluster.toPython()])
 
         # add cell_type nodes and consists_of relations
         cl_namespace = Namespace(prefixes.get("CL"))

@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from types import SimpleNamespace
 
@@ -7,6 +8,7 @@ import pytest
 from rdflib import OWL, RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 
 from pandasaurus_cxg.enrichment_analysis import AnndataEnrichmentAnalyzer
+from pandasaurus_cxg.graph_generator import graph_generator as graph_generator_module
 from pandasaurus_cxg.graph_generator.graph_generator import GraphGenerator
 from pandasaurus_cxg.graph_generator.graph_predicates import CONSIST_OF
 from pandasaurus_cxg.utils.exceptions import (
@@ -507,6 +509,71 @@ def test_transitive_reduction(graph_generator_instance_for_kidney):
     graph_generator = graph_generator_instance_for_kidney
     graph_generator.generate_rdf_graph()
     # graph_generator.transitive_reduction()
+
+
+SUBCLUSTER_OF_IRI = URIRef("http://purl.obolibrary.org/obo/RO_0015003")
+
+
+def copy_graph(graph):
+    copied = Graph()
+    for triple in graph:
+        copied.add(triple)
+    return copied
+
+
+@pytest.fixture()
+def reduction_calls(monkeypatch):
+    """Record pandasaurus' apply_transitive_reduction calls, still running the real one."""
+    calls = []
+    real = graph_generator_module.graphgen.apply_transitive_reduction
+
+    def spy(graph, predicate_list):
+        calls.append(list(predicate_list))
+        return real(graph, predicate_list)
+
+    monkeypatch.setattr(graph_generator_module.graphgen, "apply_transitive_reduction", spy)
+    return calls
+
+
+@pytest.fixture()
+def pandasaurus_log(caplog):
+    """Capture pandasaurus' log records; its logger does not propagate to the root."""
+    pandasaurus_logger = logging.getLogger("pandasaurus.utils.logging_config")
+    pandasaurus_logger.addHandler(caplog.handler)
+    yield caplog
+    pandasaurus_logger.removeHandler(caplog.handler)
+
+
+def test_no_subcluster_reduction_without_subclusters(
+    enrichment_analyzer_instance_for_immune_data, reduction_calls, pandasaurus_log
+):
+    # one author column: no "subcluster of" edges to reduce
+    ea = enrichment_analyzer_instance_for_immune_data
+    ea.enricher_manager.simple_enrichment()
+    ea.co_annotation_report()
+    graph_generator = GraphGenerator(ea)
+
+    graph_generator.generate_rdf_graph()
+
+    assert (None, SUBCLUSTER_OF_IRI, None) not in graph_generator.graph
+    assert [SUBCLUSTER_OF_IRI.toPython()] not in reduction_calls
+    assert not [r for r in pandasaurus_log.records if r.levelno >= logging.ERROR]
+    # the reduction would have left the graph as it is
+    reduced = graph_generator_module.graphgen.apply_transitive_reduction(
+        copy_graph(graph_generator.graph), [SUBCLUSTER_OF_IRI.toPython()]
+    )
+    assert set(reduced) == set(graph_generator.graph)
+
+
+def test_subcluster_reduction_with_subclusters(
+    graph_generator_instance_for_kidney, reduction_calls
+):
+    graph_generator = graph_generator_instance_for_kidney
+
+    graph_generator.generate_rdf_graph()
+
+    assert (None, SUBCLUSTER_OF_IRI, None) in graph_generator.graph
+    assert [SUBCLUSTER_OF_IRI.toPython()] in reduction_calls
 
 
 def test_add_label_to_terms(graph_generator_instance_for_kidney):
