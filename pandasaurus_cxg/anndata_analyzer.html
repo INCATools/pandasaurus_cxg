@@ -183,7 +183,9 @@ desired.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>file_path</strong> (<em>str</em>) – The path to the AnnData file.</p></li>
+<li><p><strong>file_path</strong> (<em>str</em>) – The path to the AnnData file, or the http(s) URL of a remote
+h5ad. A remote file is read without its expression matrix, over HTTP range
+requests.</p></li>
 <li><p><strong>author_cell_type_list</strong> (<em>Optional</em><em>[</em><em>List</em><em>[</em><em>str</em><em>]</em><em>]</em>) – Names of optional free text cell type fields.
 If the ‘obs_meta’ field is missing in ‘anndata.uns’, this parameter should be set.
 This is used to define free text cell type fields.</p></li>

@@ -220,7 +220,9 @@ are corresponding cell type labels (e.g., “Neuron”).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>file_path</strong> – The path to the file containing the anndata object.</p></li>
+<li><p><strong>file_path</strong> – The path to the file containing the anndata object, or the http(s)
+URL of a remote h5ad. A remote file is read without its expression matrix,
+over HTTP range requests.</p></li>
 <li><p><strong>cell_type_field</strong> – The cell type information in the anndata object.
 Defaults to “cell_type_ontology_term_id”.</p></li>
 <li><p><strong>context_field</strong> – Ontology ID of the context information in the anndata object.

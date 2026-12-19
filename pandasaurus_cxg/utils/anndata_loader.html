@@ -97,6 +97,25 @@
 <dt class="sig sig-object py" id="pandasaurus_cxg.utils.anndata_loader.AnndataLoader">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pandasaurus_cxg.utils.anndata_loader.</span></span><span class="sig-name descname"><span class="pre">AnndataLoader</span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/utils/anndata_loader.html#AnndataLoader"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.utils.anndata_loader.AnndataLoader" title="Link to this definition"></a></dt>
 <dd><dl class="py method">
+<dt class="sig sig-object py" id="pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path_or_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AnnData</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/utils/anndata_loader.html#AnndataLoader.load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load" title="Link to this definition"></a></dt>
+<dd><p>Load an anndata object from a local path or an http(s) URL.</p>
+<p>URLs are read with load_from_url (obs and uns only, no expression matrix), anything
+else with load_from_file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path_or_url</strong> – A local path, or the http(s) URL of an h5ad file.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The loaded anndata object. For a local path, None if loading fails.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="exception.html#pandasaurus_cxg.utils.exceptions.RemoteH5adError" title="pandasaurus_cxg.utils.exceptions.RemoteH5adError"><strong>RemoteH5adError</strong></a> – If a URL cannot be read remotely.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_file">
 <em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load_from_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AnnData</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/utils/anndata_loader.html#AnndataLoader.load_from_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_file" title="Link to this definition"></a></dt>
 <dd><p>Load anndata object from a file.</p>
@@ -115,6 +134,33 @@
 <li><p>If an error occurs, an error message is printed, and None is returned.</p></li>
 </ul>
 </div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_url">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preflight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AnnData</span></span></span><a class="reference internal" href="../../_modules/pandasaurus_cxg/utils/anndata_loader.html#AnndataLoader.load_from_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_url" title="Link to this definition"></a></dt>
+<dd><p>Load the obs and uns of a remote h5ad over HTTP range requests.</p>
+<p>The expression matrix is never downloaded: X is an empty sparse matrix of the file’s
+shape, and var holds the gene index only. That is all pandasaurus_cxg uses.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>url</strong> – http(s) URL of the h5ad file. The host must support range requests
+(<code class="docutils literal notranslate"><span class="pre">accept-ranges:</span> <span class="pre">bytes</span></code>), as the CELLxGENE, GCS and S3 hosts do.</p></li>
+<li><p><strong>block_size</strong> – Bytes fetched per range request. Defaults to 2 MiB, or 256 KiB for
+files under 100 MB.</p></li>
+<li><p><strong>preflight</strong> – Check range support with a HEAD request before reading. Pass False for
+hosts that refuse HEAD requests (such as presigned URLs); a host that ignores
+range requests is still refused, at the first range request.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The loaded anndata object.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="exception.html#pandasaurus_cxg.utils.exceptions.RemoteH5adError" title="pandasaurus_cxg.utils.exceptions.RemoteH5adError"><strong>RemoteH5adError</strong></a> – If the file cannot be read remotely, or is not an h5ad.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>

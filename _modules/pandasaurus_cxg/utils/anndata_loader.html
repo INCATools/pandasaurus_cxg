@@ -76,10 +76,64 @@
 
 <span class="kn">import</span> <span class="nn">anndata</span>
 
+<span class="kn">from</span> <span class="nn">pandasaurus_cxg.utils.remote_h5ad</span> <span class="kn">import</span> <span class="n">is_url</span><span class="p">,</span> <span class="n">read_remote_h5ad</span>
+
 
 <div class="viewcode-block" id="AnndataLoader">
 <a class="viewcode-back" href="../../../pandasaurus_cxg/utils/anndata_loader.html#pandasaurus_cxg.utils.anndata_loader.AnndataLoader">[docs]</a>
 <span class="k">class</span> <span class="nc">AnndataLoader</span><span class="p">:</span>
+<div class="viewcode-block" id="AnndataLoader.load">
+<a class="viewcode-back" href="../../../pandasaurus_cxg/utils/anndata_loader.html#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">load</span><span class="p">(</span><span class="n">path_or_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">anndata</span><span class="o">.</span><span class="n">AnnData</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Load an anndata object from a local path or an http(s) URL.</span>
+
+<span class="sd">        URLs are read with load_from_url (obs and uns only, no expression matrix), anything</span>
+<span class="sd">        else with load_from_file.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            path_or_url: A local path, or the http(s) URL of an h5ad file.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The loaded anndata object. For a local path, None if loading fails.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RemoteH5adError: If a URL cannot be read remotely.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">is_url</span><span class="p">(</span><span class="n">path_or_url</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">AnndataLoader</span><span class="o">.</span><span class="n">load_from_url</span><span class="p">(</span><span class="n">path_or_url</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">AnndataLoader</span><span class="o">.</span><span class="n">load_from_file</span><span class="p">(</span><span class="n">path_or_url</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AnndataLoader.load_from_url">
+<a class="viewcode-back" href="../../../pandasaurus_cxg/utils/anndata_loader.html#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_url">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span> <span class="nf">load_from_url</span><span class="p">(</span>
+        <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">block_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">preflight</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">anndata</span><span class="o">.</span><span class="n">AnnData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Load the obs and uns of a remote h5ad over HTTP range requests.</span>
+
+<span class="sd">        The expression matrix is never downloaded: X is an empty sparse matrix of the file&#39;s</span>
+<span class="sd">        shape, and var holds the gene index only. That is all pandasaurus_cxg uses.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            url: http(s) URL of the h5ad file. The host must support range requests</span>
+<span class="sd">                (``accept-ranges: bytes``), as the CELLxGENE, GCS and S3 hosts do.</span>
+<span class="sd">            block_size: Bytes fetched per range request. Defaults to 2 MiB, or 256 KiB for</span>
+<span class="sd">                files under 100 MB.</span>
+<span class="sd">            preflight: Check range support with a HEAD request before reading. Pass False for</span>
+<span class="sd">                hosts that refuse HEAD requests (such as presigned URLs); a host that ignores</span>
+<span class="sd">                range requests is still refused, at the first range request.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The loaded anndata object.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RemoteH5adError: If the file cannot be read remotely, or is not an h5ad.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">read_remote_h5ad</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">block_size</span><span class="o">=</span><span class="n">block_size</span><span class="p">,</span> <span class="n">preflight</span><span class="o">=</span><span class="n">preflight</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="AnndataLoader.load_from_file">
 <a class="viewcode-back" href="../../../pandasaurus_cxg/utils/anndata_loader.html#pandasaurus_cxg.utils.anndata_loader.AnndataLoader.load_from_file">[docs]</a>
     <span class="nd">@staticmethod</span>

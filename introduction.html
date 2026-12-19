@@ -49,6 +49,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#usage">Usage</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#using-anndataenricher-and-anndataanalyzer-individually">Using AnndataEnricher and AnndataAnalyzer Individually</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#using-anndataenrichmentanalyzer-wrapper">Using AnndataEnrichmentAnalyzer Wrapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#loading-a-remote-file">Loading a Remote File</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#visualising-the-graph">Visualising the Graph</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#id1">Snippets</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#roadmap">Roadmap</a></li>
@@ -128,6 +129,36 @@
 <span class="n">gg</span><span class="o">.</span><span class="n">save_rdf_graph</span><span class="p">(</span><span class="n">file_name</span><span class="o">=</span><span class="s2">&quot;kidney_new&quot;</span><span class="p">,</span> <span class="n">_format</span><span class="o">=</span><span class="s2">&quot;ttl&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
+</section>
+<section id="loading-a-remote-file">
+<h2>Loading a Remote File<a class="headerlink" href="#loading-a-remote-file" title="Link to this heading"></a></h2>
+<p>Anywhere a file path is accepted, an http(s) URL of an h5ad file works too. Only <code class="docutils literal notranslate"><span class="pre">obs</span></code> and
+<code class="docutils literal notranslate"><span class="pre">uns</span></code> are read, over HTTP range requests, so the expression matrix is never downloaded: for a
+CELLxGENE dataset that is typically 4–9% of the file.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">pandasaurus_cxg.enrichment_analysis</span> <span class="kn">import</span> <span class="n">AnndataEnrichmentAnalyzer</span>
+<span class="c1"># KPMP integrated kidney dataset: a 3 GB file, read in about a minute (~260 MB fetched)</span>
+<span class="n">aea</span> <span class="o">=</span> <span class="n">AnndataEnrichmentAnalyzer</span><span class="p">(</span>
+    <span class="s2">&quot;https://datasets.cellxgene.cziscience.com/4cd166f1-ef51-4137-869d-0a3688bc2bc8.h5ad&quot;</span>
+<span class="p">)</span>
+<span class="n">aea</span><span class="o">.</span><span class="n">co_annotation_report</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The host must support range requests (<code class="docutils literal notranslate"><span class="pre">accept-ranges:</span> <span class="pre">bytes</span></code>), as CELLxGENE, GCS and S3 do.
+Otherwise loading fails with <code class="docutils literal notranslate"><span class="pre">RemoteH5adError</span></code>, and the file has to be downloaded.</p></li>
+<li><p>A CELLxGENE download URL names one dataset <em>version</em>, so results stay reproducible; the
+dataset page’s download dialog gives the URL of the current version.</p></li>
+<li><p>The loaded <code class="docutils literal notranslate"><span class="pre">AnnData</span></code> has an empty <code class="docutils literal notranslate"><span class="pre">X</span></code> and only the gene index in <code class="docutils literal notranslate"><span class="pre">var</span></code>.
+<code class="docutils literal notranslate"><span class="pre">AnndataLoader.load_from_url(url)</span></code> returns it directly.</p></li>
+<li><p>Transient network errors (connection errors, HTTP 429 and 5xx) are retried, 3 times per request.</p></li>
+<li><p>Data is fetched in blocks of 2 MiB (256 KiB for files under 100 MB);
+<code class="docutils literal notranslate"><span class="pre">AnndataLoader.load_from_url(url,</span> <span class="pre">block_size=...)</span></code> (bytes) changes it. Larger blocks don’t
+make fewer requests, because <code class="docutils literal notranslate"><span class="pre">obs</span></code> and <code class="docutils literal notranslate"><span class="pre">uns</span></code> are scattered through the file, so they only
+fetch more: 32 MiB blocks were about 7 times slower on CELLxGENE files. Speed depends mostly on
+whether the CDN already holds the file.</p></li>
+<li><p>To load many datasets in parallel, use processes (e.g. <code class="docutils literal notranslate"><span class="pre">concurrent.futures.ProcessPoolExecutor</span></code>).
+Threads work too, but h5py runs one read at a time, so they give little speed-up.</p></li>
+</ul>
 </section>
 <section id="visualising-the-graph">
 <h2>Visualising the Graph<a class="headerlink" href="#visualising-the-graph" title="Link to this heading"></a></h2>

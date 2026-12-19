@@ -88,12 +88,14 @@
 <span class="sd">        Initializes the AnndataEnrichmentAnalyzer, a wrapper for AnndataEnricher and AnndataAnalyzer.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            file_path (str): The path to the file containing the anndata object.</span>
+<span class="sd">            file_path (str): The path to the file containing the anndata object, or the</span>
+<span class="sd">                http(s) URL of a remote h5ad. A remote file is read without its expression</span>
+<span class="sd">                matrix, over HTTP range requests.</span>
 <span class="sd">            author_cell_type_list (Optional[str]): Names of optional free text cell type fields.</span>
 <span class="sd">                If the &#39;obs_meta&#39; field is missing in &#39;anndata.uns&#39;, this parameter should be set.</span>
 <span class="sd">                This is used to define free text cell type fields.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="n">anndata</span> <span class="o">=</span> <span class="n">AnndataLoader</span><span class="o">.</span><span class="n">load_from_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+        <span class="n">anndata</span> <span class="o">=</span> <span class="n">AnndataLoader</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">enricher_manager</span> <span class="o">=</span> <span class="n">AnndataEnricher</span><span class="p">(</span><span class="n">anndata</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">analyzer_manager</span> <span class="o">=</span> <span class="n">AnndataAnalyzer</span><span class="p">(</span><span class="n">anndata</span><span class="p">,</span> <span class="n">author_cell_type_list</span><span class="p">)</span>
 
