@@ -1,7 +1,5 @@
 # pandasaurus_cxg
 
-STATUS: early Beta
-
 A library for retrieving and leveraging the semantic context of ontology annotation in [CxG standard](https://github.com/chanzuckerberg/single-cell-curation/blob/main/schema/3.0.0/schema.md) [AnnData files](https://anndata.readthedocs.io/en/latest/).
 
 Slide summarising intended functionality
